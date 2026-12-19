@@ -111,6 +111,8 @@ export interface ExperienciaEstrellaData {
   botonTexto?: string;
   activo?: boolean;
   productoId?: string;
+  /** true si viene de la pestaña Terapias & Cuidados del TPV (manda sobre los textos antiguos de Diseño Web). */
+  desdeTpv?: boolean;
 }
 
 export interface ShopProduct {

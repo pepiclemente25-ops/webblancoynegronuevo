@@ -405,7 +405,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
           if (k === "experiencia_estrella_config" || k === "experienciaestrellaconfig" || k === "experiencia_estrella") {
             try {
               const parsed = JSON.parse(v);
-              if (parsed && typeof parsed === "object") neonExperiencia = { ...defaultExperienciaEstrella, ...parsed };
+              if (parsed && typeof parsed === "object") neonExperiencia = { ...defaultExperienciaEstrella, ...parsed, desdeTpv: true };
             } catch {}
           }
         });

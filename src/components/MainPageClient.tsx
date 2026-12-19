@@ -116,7 +116,9 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   const activeExperienciaEstrella = useMemo(() => {
     const base = data.experienciaEstrella || defaultExperienciaEstrella;
     const tCont = terapiasSection?.contenido;
-    if (tCont?.estrellaTitulo || tCont?.estrellaDescripcion) {
+    // Lo que se edita en el TPV (Terapias & Cuidados > Experiencia Estrella) manda.
+    // Los textos de la sección de Diseño Web solo se usan si el TPV aún no la ha guardado.
+    if (!base.desdeTpv && (tCont?.estrellaTitulo || tCont?.estrellaDescripcion)) {
       let parsedPrice = base.precio;
       if (tCont.estrellaPrecio) {
         const num = parseFloat(String(tCont.estrellaPrecio).replace("€", "").replace(",", ".").trim());
@@ -1222,6 +1224,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
             </div>
 
             {/* ================= SECCIÓN 6: EXPERIENCIA ESTRELLA BANNER ================= */}
+            {activeExperienciaEstrella.activo !== false && (
             <div className="rounded-3xl bg-[#16402f] text-white shadow-xl overflow-hidden relative border border-[#2f9a3b]">
               <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <Image
@@ -1259,6 +1262,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
         )}

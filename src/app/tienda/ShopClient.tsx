@@ -1288,6 +1288,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             </div>
 
             {/* ================= EXPERIENCIA ESTRELLA BANNER ================= */}
+            {activeExperienciaEstrella.activo !== false && (
             <div className="rounded-3xl bg-[#16402f] text-white shadow-xl overflow-hidden relative border border-[#2f9a3b]">
               <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <Image
@@ -1324,6 +1325,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
 
