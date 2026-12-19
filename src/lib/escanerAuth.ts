@@ -1,7 +1,8 @@
 import crypto from "crypto";
 import { getDb } from "@/lib/db";
 
-const DEFAULT_SECRET = process.env.REVALIDATE_SECRET || "aura-pepi-escaner-secret-key";
+// La clave vive solo en Cloudflare (REVALIDATE_SECRET), nunca en el código.
+const DEFAULT_SECRET = process.env.REVALIDATE_SECRET || "";
 
 export interface EstadoEscanerResponse {
   activo: boolean;
@@ -99,6 +100,7 @@ export async function getEscanerPin(): Promise<string> {
  * Genera un token de sesión seguro firmado con duración de 24 horas
  */
 export function generarTokenSesion(pin: string): string {
+  if (!DEFAULT_SECRET) throw new Error("Falta REVALIDATE_SECRET en el servidor");
   const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
   const payload = `${expiresAt}:${pin}`;
   const hmac = crypto.createHmac("sha256", DEFAULT_SECRET).update(payload).digest("hex");
@@ -109,7 +111,7 @@ export function generarTokenSesion(pin: string): string {
  * Verifica la validez del token de sesión
  */
 export async function verificarTokenSesion(token: string | null): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !DEFAULT_SECRET) return false;
   try {
     const parts = token.split(".");
     if (parts.length !== 2) return false;

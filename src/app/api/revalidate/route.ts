@@ -11,9 +11,9 @@ export async function POST(request: NextRequest) {
 
 async function handleRevalidate(request: NextRequest) {
   const secret = request.nextUrl.searchParams.get("secret");
-  const expectedSecret = process.env.REVALIDATE_SECRET || "aura-pepi-secret-key";
+  const expectedSecret = process.env.REVALIDATE_SECRET;
 
-  if (secret !== expectedSecret) {
+  if (!expectedSecret || secret !== expectedSecret) {
     return NextResponse.json({ message: "Token de seguridad no válido" }, { status: 401 });
   }
 

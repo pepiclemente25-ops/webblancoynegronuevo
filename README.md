@@ -31,7 +31,7 @@ Sitio web profesional, ultra-rápido y elegante para un centro de terapias holí
 
 ### Variables de Entorno Opcionales (en Vercel Settings > Environment Variables):
 - `GOOGLE_SHEET_ID`: El ID de tu hoja de Google Sheets (ver guía en `GOOGLE_SHEETS_TEMPLATE.md`).
-- `REVALIDATE_SECRET`: Token secreto para revalidar la caché (por defecto: `aura-pepi-secret-key`).
+- `REVALIDATE_SECRET`: Token secreto para revalidar la caché (obligatorio; la misma clave que "Secreto de sincronización" en Ajustes del TPV).
 
 ---
 
