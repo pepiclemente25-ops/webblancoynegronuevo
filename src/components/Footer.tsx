@@ -4,6 +4,7 @@ import React from "react";
 import { SiteConfig, WebSectionItem } from "@/types/content";
 import { Heart } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { BrushWaves } from "./BrushWaves";
 
 interface FooterProps {
@@ -89,6 +90,11 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
                 <a href="/#sobre-mi" className="hover:text-white transition-colors">
                   Sobre el Espacio & Filosofía
                 </a>
+              </li>
+              <li>
+                <Link href="/sobre-mi" className="hover:text-white transition-colors">
+                  Sobre mí: Pepi, tu terapeuta
+                </Link>
               </li>
               <li>
                 <a href="/#faq" className="hover:text-white transition-colors">

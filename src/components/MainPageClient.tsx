@@ -438,90 +438,14 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "terapia" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "reiki-usui",
-        name: "Reiki Usui Tradicional",
-        duration: "60 min",
-        shortDescription:
-          "Imposición de manos para desatar nudos emocionales, disolver el estrés y alinear los 7 chakras.",
-        price: 45,
-        imageUrl:
-          "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80",
-        badge: "Esencial Holístico",
-        esServicio: true,
-      },
-      {
-        id: "reiki-cuantico",
-        name: "Reiki Cuántico & Emocional",
-        duration: "75 min",
-        shortDescription:
-          "Trabajo en planos sutiles para patrones de apego, duelos o agotamiento crónico persistente.",
-        price: 55,
-        imageUrl:
-          "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80",
-        badge: "Transformador",
-        esServicio: true,
-      },
-      {
-        id: "cuencos-tibetanos",
-        name: "Cuencos Tibetanos & Sonido",
-        duration: "50 min",
-        shortDescription:
-          "Masaje sonoro con cuencos de 7 metales apoyados sobre el cuerpo para afinar cada célula.",
-        price: 42,
-        imageUrl:
-          "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",
-        badge: "Vibracional",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
 
   const cuidadosManuales = useMemo(() => {
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "cuidado" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "quiromasaje-terapeutico",
-        name: "Quiromasaje Terapéutico",
-        duration: "50 min",
-        shortDescription:
-          "Alivio inmediato de contracturas en espalda, trapecios y cuello con bálsamos naturales de árnica.",
-        price: 40,
-        imageUrl:
-          "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
-        badge: "Más Demandado",
-        esServicio: true,
-      },
-      {
-        id: "masaje-ayurvedico",
-        name: "Masaje Ayurvédico Abhyanga",
-        duration: "60 min",
-        shortDescription:
-          "Pases envolventes con aceite tibio de sésamo y esencias botánicas. Drenaje profundo y relajación.",
-        price: 48,
-        imageUrl:
-          "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=600&q=80",
-        badge: "Revitalizante",
-        esServicio: true,
-      },
-      {
-        id: "fangoterapia-marina",
-        name: "Fangoterapia Marina",
-        duration: "45 min",
-        shortDescription:
-          "Envoltura desintoxicante de arcillas marinas tibias con toallas calientes. Remineraliza tejidos.",
-        price: 38,
-        imageUrl:
-          "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
-        badge: "Desintoxicante",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
 
   // Secciones extra personalizadas creadas por el usuario
@@ -1172,6 +1096,11 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                     </div>
 
                   <div className="space-y-5">
+                    {terapiasHolisticas.length === 0 && (
+                      <p className="text-sm text-[#5e7065] italic">
+                        Pregúntanos por WhatsApp las sesiones disponibles.
+                      </p>
+                    )}
                     {terapiasHolisticas.map((terapia) => (
                       <div
                         key={terapia.id}
@@ -1238,6 +1167,11 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </div>
 
                   <div className="space-y-5">
+                    {cuidadosManuales.length === 0 && (
+                      <p className="text-sm text-[#5e7065] italic">
+                        Pregúntanos por WhatsApp las sesiones disponibles.
+                      </p>
+                    )}
                     {cuidadosManuales.map((cuidado) => (
                       <div
                         key={cuidado.id}
@@ -1387,6 +1321,12 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                     >
                       {aboutSection?.contenido?.botonUbicacionTexto || `Ver ubicación en ${aboutSection?.contenido?.localizacion || "Boiro"}`}
                     </a>
+                    <Link
+                      href="/sobre-mi"
+                      className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
+                    >
+                      Conoce a {aboutSection?.contenido?.nombreTerapeuta || "Pepi"}
+                    </Link>
                   </div>
                 </div>
               </div>

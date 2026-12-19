@@ -168,8 +168,8 @@ function mapNeonProducts(rows: any[]): ShopProduct[] {
  * Convierte filas de servicios/terapias de Neon a Therapy[]
  */
 function mapNeonTherapies(rows: any[]): Therapy[] {
-  const serviceRows = rows.filter((p) => p.publicado_web !== false && (p.es_servicio || p.categoria === "terapias"));
-  if (serviceRows.length === 0) return defaultWebData.therapies;
+  // Solo los servicios reales del TPV (los mismos que la Carta de Terapias & Cuidados). Sin ejemplos inventados.
+  const serviceRows = rows.filter((p) => p.publicado_web !== false && p.es_servicio === true);
 
   return serviceRows.map((p, idx) => {
     const rawImg = p.imagen_url || p.imagenUrl || p.foto || "";
@@ -204,11 +204,11 @@ function mapNeonTherapies(rows: any[]): Therapy[] {
       title: p.nombre || "Sesión Terapéutica",
       subtitle: p.descripcion_corta || "Cuidado integral y equilibrio consciente",
       category: cat,
-      categoryLabel: p.categoria_label || "Terapias & Masajes",
+      categoryLabel: p.tipo_servicio === "cuidado" ? "Cuidados" : "Terapias",
       shortDescription: p.descripcion_corta || "Tratamiento personalizado para devolver la calma y bienestar a tu cuerpo y alma.",
       fullDescription: p.descripcion_completa || p.descripcion_corta || "Sesión individual realizada con técnicas tradicionales en nuestro espacio en Boiro.",
       benefits,
-      duration: p.duracion_minutos ? `${p.duracion_minutos} minutos` : "60 minutos",
+      duration: p.duracion_minutos ? `${p.duracion_minutos} min` : "",
       priceNote: price > 0 ? `${price.toFixed(2)} € por sesión` : "Consultar sesión",
       imageUrl: formatImageUrl(rawImg, "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80"),
       badge: p.destacado || (p.es_servicio ? "Sesión Presencial" : undefined),
@@ -323,7 +323,7 @@ function buildWebDataFromPayload(payload: any): WebData {
     },
     products: parsedProducts,
     sections: sections.length > 0 ? sections : defaultWebData.sections,
-    therapies: payload.terapias || payload.therapies || defaultWebData.therapies,
+    therapies: payload.terapias || payload.therapies || [],
     workshops: payload.talleres || payload.workshops || defaultWebData.workshops,
     harmonization: payload.armonizacion || payload.harmonization || defaultWebData.harmonization,
     reviews: payload.resenas || payload.reviews || defaultWebData.reviews,
@@ -417,7 +417,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
         config: customConfig,
         products: neonProducts,
         sections: neonSections.length > 0 ? neonSections : defaultWebData.sections,
-        therapies: neonTherapies.length > 0 ? neonTherapies : defaultWebData.therapies,
+        therapies: neonTherapies,
         familias: neonFamilias,
         bienestares: neonBienestares,
         experienciaEstrella: neonExperiencia,
@@ -463,6 +463,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
   return {
     ...defaultWebData,
     products: [],
+    therapies: [],
     familias: defaultFamilias,
     bienestares: defaultBienestares,
     experienciaEstrella: defaultExperienciaEstrella,
