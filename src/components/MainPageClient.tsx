@@ -453,6 +453,14 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
   const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
 
+  // Foto de la sección "El espacio": la de Pepi, salvo que en el TPV se haya subido una foto propia
+  // (las fotos de ejemplo de Unsplash no cuentan).
+  const fotoSobreMi = useMemo(() => {
+    const propia = [aboutSection?.imagen, aboutSection?.contenido?.imagenUrl, aboutSection?.contenido?.therapistImg]
+      .find((u) => typeof u === "string" && u.trim() !== "" && !u.includes("images.unsplash.com"));
+    return propia || "/sobre-mi/josefa-clemente-pepi.jpg";
+  }, [aboutSection]);
+
   // Secciones extra personalizadas creadas por el usuario
   const extraSections = useMemo(() => {
     const standardIds = ["sec-hero", "sec-garantias", "sec-tienda", "sec-bienestar", "sec-terapias", "sec-sobre-mi", "sec-faq", "sec-footer"];
@@ -1273,12 +1281,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
                   <Image
-                    src={
-                      aboutSection?.imagen ||
-                      aboutSection?.contenido?.imagenUrl ||
-                      aboutSection?.contenido?.therapistImg ||
-                      "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80"
-                    }
+                    src={fotoSobreMi}
                     alt={aboutSection?.titulo || `Espacio Blanco Negro en Boiro`}
                     fill
                     className="object-cover"
@@ -1336,6 +1339,58 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
             </div>
           </section>
         )}
+
+        {/* ================= SECCIÓN 7B: LA TIENDA (FACHADA Y DIRECCIÓN) ================= */}
+        <section id="la-tienda" className="py-16 border-b border-[#d3ebcf]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-5 space-y-3 order-2 lg:order-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b] bg-[#e3f5e0] px-3 py-1 rounded-full">
+                  Ven a vernos
+                </span>
+                <h2 className="font-serif text-3xl font-bold text-[#1b261f]">Dónde encontrarnos</h2>
+                <ul className="space-y-1.5 text-sm text-gray-700">
+                  {config.address && (
+                    <li><strong>Dirección:</strong> {[config.address, config.city].filter(Boolean).join(", ")}</li>
+                  )}
+                  {config.schedule && <li><strong>Horario:</strong> {config.schedule}</li>}
+                  {config.phone && (
+                    <li><strong>Teléfono:</strong> <a href={`tel:${config.phone.replace(/\s+/g, "")}`} className="hover:underline">{config.phoneDisplay || config.phone}</a></li>
+                  )}
+                  {config.email && (
+                    <li><strong>Email:</strong> <a href={`mailto:${config.email}`} className="hover:underline">{config.email}</a></li>
+                  )}
+                </ul>
+                <div className="pt-3 flex flex-wrap gap-4">
+                  {config.googleMapsUrl && (
+                    <a
+                      href={config.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"
+                    >
+                      Cómo llegar
+                    </a>
+                  )}
+                  <Link
+                    href="/sobre-mi"
+                    className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
+                  >
+                    Sobre mí
+                  </Link>
+                </div>
+              </div>
+              <div className="lg:col-span-7 order-1 lg:order-2 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
+                <Image
+                  src="/sobre-mi/fachada-blanco-y-negro.jpg"
+                  alt={`Fachada de la tienda ${config.name} en ${config.city || "Boiro"}`}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* ================= SECCIÓN 8: FAQ Y MÉTODOS DE PAGO ================= */}
         {faqSection?.activo !== false && (
