@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { AddToCartButton } from "@/components/AddToCartButton";
+import { BotonCompartir } from "@/components/BotonCompartir";
 import { getCatalogoSeo, recortar } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -108,6 +109,7 @@ export default async function ProductoPage({ params }: Props) {
             ) : null}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <AddToCartButton product={p} />
+              <BotonCompartir url={url} titulo={p.name} />
               <Link href="/#tienda" className="font-semibold text-[#2f9a3b] hover:underline">Ver toda la tienda</Link>
             </div>
           </div>

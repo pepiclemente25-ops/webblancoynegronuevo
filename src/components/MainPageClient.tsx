@@ -3,6 +3,8 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { euros } from "@/lib/precio";
 import { enlaceOculto } from "@/lib/secciones";
+import { BotonCompartir } from "@/components/BotonCompartir";
+import { conSlugs, SITE_URL } from "@/lib/site";
 import {
   WebData,
   ShopProduct,
@@ -395,6 +397,48 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedProduct, activeProductImages.length]);
+
+  // Dirección propia de cada producto (/producto/slug), igual que las fichas del servidor (lib/seo.ts).
+  const slugPorProducto = useMemo(() => {
+    const m = new Map<string, string>();
+    if (tiendaSection?.activo === false) return m;
+    const soloProductos = (data.products || []).filter((p) => !p.esServicio && p.category !== "terapias");
+    conSlugs(soloProductos, (p) => p.name, (p) => p.id).forEach(({ slug, item }) => m.set(item.id, slug));
+    return m;
+  }, [data.products, tiendaSection]);
+  const urlProducto = (p: ShopProduct) => {
+    const slug = slugPorProducto.get(p.id);
+    return slug ? `${SITE_URL}/producto/${slug}` : "";
+  };
+
+  // Al abrir la ventana de un producto, la barra de direcciones muestra su enlace; al cerrarla, vuelve.
+  // El botón "atrás" del móvil cierra la ventana en vez de salir de la web.
+  const historialProducto = useRef(false);
+  useEffect(() => {
+    const slug = selectedProduct ? slugPorProducto.get(selectedProduct.id) : undefined;
+    if (slug) {
+      const ruta = `/producto/${slug}`;
+      if (!historialProducto.current) {
+        window.history.pushState({ ...window.history.state, bynProducto: true }, "", ruta);
+        historialProducto.current = true;
+      } else if (window.location.pathname !== ruta) {
+        window.history.replaceState({ ...window.history.state, bynProducto: true }, "", ruta);
+      }
+    } else if (historialProducto.current) {
+      historialProducto.current = false;
+      if (window.history.state?.bynProducto) window.history.back();
+    }
+  }, [selectedProduct, slugPorProducto]);
+  useEffect(() => {
+    const alVolver = () => {
+      if (historialProducto.current && !window.history.state?.bynProducto) {
+        historialProducto.current = false;
+        setSelectedProduct(null);
+      }
+    };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, []);
 
   const handleOpenProduct = (product: ShopProduct) => {
     setSelectedProduct(product);
@@ -791,8 +835,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                         )}
                       </div>
 
+                      {/* Compartir enlace del producto */}
+                      {urlProducto(product) && (
+                        <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-10">
+                          <BotonCompartir url={urlProducto(product)} titulo={product.name} variante="icono" />
+                        </div>
+                      )}
+
                       {/* Familia / Categoría pill */}
-                      <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto">
+                      <div className="absolute bottom-2 left-2 right-12 sm:bottom-3 sm:left-3 sm:right-auto">
                         <span className="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-[#212924] text-[10px] font-semibold shadow-2xs">
                           {(product.familiaNombre && !product.familiaNombre.toLowerCase().includes("sin asignaci")) ? product.familiaNombre : (product.categoryLabel && !product.categoryLabel.toLowerCase().includes("sin asignaci")) ? product.categoryLabel : "Bienestar"}
                         </span>
@@ -1791,6 +1842,19 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                     {selectedProduct.esServicio ? "Por sesión presencial" : "IVA incluido"}
                   </span>
                 </div>
+
+                {/* Compartir y enlace a la página del producto */}
+                {urlProducto(selectedProduct) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <BotonCompartir url={urlProducto(selectedProduct)} titulo={selectedProduct.name} />
+                    <a
+                      href={urlProducto(selectedProduct).replace(SITE_URL, "")}
+                      className="text-xs font-semibold text-[#2f9a3b] hover:underline"
+                    >
+                      Abrir página del producto
+                    </a>
+                  </div>
+                )}
 
                 {/* Descripción Corta */}
                 {selectedProduct.shortDescription && (
