@@ -7,9 +7,10 @@ export const revalidate = 0;
 export async function POST(req: NextRequest) {
   try {
     const authHeader = req.headers.get("x-sync-secret") || req.headers.get("authorization");
-    const expectedSecret = process.env.REVALIDATE_SECRET || "aura-pepi-secret-key";
+    const expectedSecret = process.env.REVALIDATE_SECRET;
 
-    if (authHeader && authHeader.replace("Bearer ", "") !== expectedSecret) {
+    // Sin clave configurada o sin cabecera: no se permite (antes se dejaba pasar sin cabecera)
+    if (!expectedSecret || !authHeader || authHeader.replace("Bearer ", "") !== expectedSecret) {
       return NextResponse.json(
         { error: "No autorizado. Token de sincronización inválido." },
         { status: 401 }
