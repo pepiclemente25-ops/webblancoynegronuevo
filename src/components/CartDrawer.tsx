@@ -26,10 +26,10 @@ import Image from "next/image";
 
 type DrawerStep = "cart" | "checkout" | "success";
 
-// Bizum desactivado de momento. Para reactivarlo, poner a true.
+// Pago por Bizum: el cliente paga con el código de pedido en el concepto y la dueña lo comprueba en P.WEB del TPV.
 // El número de Bizum es el teléfono de Ajustes del TPV: lo devuelve /api/order al guardar el pedido.
 // Si no hay teléfono configurado, no se muestran las instrucciones de Bizum.
-const BIZUM_ENABLED = false;
+const BIZUM_ENABLED = true;
 
 /** "600123456" -> "600 123 456" (solo si son 9 cifras; si no, se deja tal cual). */
 function formatearTelefono(t: string): string {
@@ -716,7 +716,16 @@ export const CartDrawer: React.FC = () => {
                     </div>
 
                     <p className="text-[11px] text-[#6e7d73] leading-relaxed">
-                      💡 Realiza el Bizum con ese número y concepto. En cuanto Pepi lo confirme, te avisará al teléfono facilitado para coordinar la recogida o entrega.
+                      💡 Realiza el Bizum con ese número y concepto. Cuando la tienda reciba el Bizum, te avisará al teléfono facilitado para coordinar la recogida o el envío.
+                    </p>
+                  </div>
+                ) : paymentMethod === "bizum" ? (
+                  <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#cdeccb] space-y-2">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b]">
+                      Pago por Bizum
+                    </h5>
+                    <p className="text-xs text-[#55645a] leading-relaxed">
+                      Hemos recibido tu pedido. Te llamaremos al teléfono que nos has facilitado para darte el número de Bizum. Pon tu código de pedido en el concepto.
                     </p>
                   </div>
                 ) : paymentMethod === "a_convenir" ? (

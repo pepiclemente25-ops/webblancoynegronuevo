@@ -90,9 +90,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Identificador de pedido
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `BYN-${randomSuffix}`;
+    // Código de pedido: el cliente lo pone en el concepto del Bizum y la dueña lo busca en P.WEB del TPV.
+    // 5 cifras, y se comprueba que no esté ya usado.
+    const randomSuffix = Math.floor(10000 + Math.random() * 90000);
+    let orderId = `BYN-${randomSuffix}`;
     const orderDate = new Date().toLocaleString("es-ES", {
       timeZone: "Europe/Madrid",
       dateStyle: "medium",
@@ -102,6 +103,11 @@ export async function POST(request: Request) {
     // Guardar el pedido. Si no se guarda, el cliente lo sabe (antes se le decía "recibido" aunque fallara).
     try {
       await asegurarTabla(sql);
+      for (let intento = 0; intento < 8; intento++) {
+        const usado = (await sql.query("SELECT 1 FROM pedidos_web WHERE numero_pedido = $1 LIMIT 1", [orderId])) as unknown[];
+        if (usado.length === 0) break;
+        orderId = `BYN-${Math.floor(10000 + Math.random() * 90000)}`;
+      }
       await sql.query(
         `INSERT INTO pedidos_web (
           id, numero_pedido, cliente_nombre, cliente_email, cliente_telefono,
