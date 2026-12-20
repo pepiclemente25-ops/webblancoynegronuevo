@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getCatalogoSeo } from "@/lib/seo";
-import { TITULAR_LEGAL, NIF_TITULAR } from "@/lib/site";
+import { getDatosLegales } from "@/lib/datosLegales";
 import { PaginaLegal, datosTitular } from "@/components/PaginaLegal";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default async function PrivacidadPage() {
   const { data } = await getCatalogoSeo();
   const d = datosTitular(data.config);
+  const { titular: TITULAR_LEGAL, nif: NIF_TITULAR } = await getDatosLegales();
   return (
     <PaginaLegal config={data.config} titulo="Política de privacidad">
       <p>

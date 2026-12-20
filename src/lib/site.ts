@@ -32,9 +32,8 @@ export function conSlugs<T>(
   });
 }
 
-/** Titular de la web para las páginas legales. El NIF lo pone el dueño (vacío = no se muestra). */
+/** Titular por defecto de las páginas legales. El titular y el NIF reales se leen de Ajustes del TPV (src/lib/datosLegales.ts). */
 export const TITULAR_LEGAL = "Josefa Clemente Martínez";
-export const NIF_TITULAR = "";
 /** Fecha de la última revisión de los textos legales. */
 export const FECHA_TEXTOS_LEGALES = "20 de diciembre de 2026";
 
