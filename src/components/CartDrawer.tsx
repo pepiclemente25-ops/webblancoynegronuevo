@@ -26,19 +26,18 @@ import Image from "next/image";
 
 type DrawerStep = "cart" | "checkout" | "success";
 
-// Bizum desactivado: el número mostrado era ficticio (600 123 456).
-// Para reactivarlo, poner a true y pasar el teléfono real de Bizum a <CartDrawer />.
-const BIZUM_ENABLED = false;
+// Pago por Bizum: el cliente paga con el código de pedido en el concepto y la dueña lo comprueba en P.WEB del TPV.
+// El número de Bizum es el teléfono de Ajustes del TPV: lo devuelve /api/order al guardar el pedido.
+// Si no hay teléfono configurado, no se muestran las instrucciones de Bizum.
+const BIZUM_ENABLED = true;
 
-interface CartDrawerProps {
-  phoneDisplay?: string;
-  bizumPhone?: string;
+/** "600123456" -> "600 123 456" (solo si son 9 cifras; si no, se deja tal cual). */
+function formatearTelefono(t: string): string {
+  const cifras = t.replace(/[^0-9]/g, "");
+  return cifras.length === 9 ? `${cifras.slice(0, 3)} ${cifras.slice(3, 6)} ${cifras.slice(6)}` : t.trim();
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({
-  phoneDisplay = "600 123 456",
-  bizumPhone = "600123456",
-}) => {
+export const CartDrawer: React.FC = () => {
   const {
     items,
     isCartOpen,
@@ -48,6 +47,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     clearCart,
     totalPrice,
     totalItems,
+    comprasActivas,
   } = useCart();
 
   const [step, setStep] = useState<DrawerStep>("cart");
@@ -77,6 +77,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     orderDate: string;
     finalTotal: number;
     clientName: string;
+    bizumPhone: string;
   } | null>(null);
 
   // Estados de copiado
@@ -91,7 +92,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   };
 
   const handleProceedToCheckout = () => {
-    if (items.length === 0) return;
+    if (items.length === 0 || !comprasActivas) return;
     setErrorMessage("");
     setStep("checkout");
   };
@@ -142,6 +143,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         orderDate: data.orderDate,
         finalTotal: totalPrice,
         clientName: clientName.trim(),
+        bizumPhone: typeof data.bizumPhone === "string" ? data.bizumPhone : "",
       });
 
       // Vaciar carrito
@@ -333,9 +335,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
                   </div>
 
+                  {!comprasActivas && (
+                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                      <strong>Compra online en pausa.</strong> Ahora mismo no se pueden hacer pedidos por la web. Consúltanos en tienda, por teléfono o por WhatsApp.
+                    </div>
+                  )}
+
                   <button
                     onClick={handleProceedToCheckout}
-                    className="w-full py-3.5 rounded-2xl bg-[#2f9a3b] hover:bg-[#237a2d] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                    disabled={!comprasActivas}
+                    className="w-full disabled:opacity-50 disabled:cursor-not-allowed py-3.5 rounded-2xl bg-[#2f9a3b] hover:bg-[#237a2d] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                   >
                     <span>Continuar y Tramitar Pedido</span>
                     <ArrowRight className="w-4 h-4 text-[#7fd6c2]" />
@@ -648,7 +657,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {/* Instrucciones de Pago */}
-                {BIZUM_ENABLED && paymentMethod === "bizum" ? (
+                {BIZUM_ENABLED && paymentMethod === "bizum" && orderResult.bizumPhone ? (
                   <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#cdeccb] space-y-3">
                     <div className="flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-[#2f9a3b]" />
@@ -661,11 +670,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#d3ebcf]">
                         <div>
                           <span className="text-[10px] text-gray-500 block">Número de teléfono:</span>
-                          <strong className="text-sm text-[#212924]">{phoneDisplay}</strong>
+                          <strong className="text-sm text-[#212924]">{formatearTelefono(orderResult.bizumPhone)}</strong>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy(bizumPhone, "bizumPhone")}
+                          onClick={() => handleCopy(orderResult.bizumPhone.replace(/[^0-9+]/g, ""), "bizumPhone")}
                           className="px-2.5 py-1 rounded-lg bg-[#e3f5e0] hover:bg-[#cdeccb] text-[#2f9a3b] text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
                         >
                           {copiedField === "bizumPhone" ? (
@@ -715,7 +724,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
 
                     <p className="text-[11px] text-[#6e7d73] leading-relaxed">
-                      💡 Realiza el Bizum con ese número y concepto. En cuanto Pepi lo confirme, te avisará al teléfono facilitado para coordinar la recogida o entrega.
+                      💡 Realiza el Bizum con ese número y concepto. Cuando la tienda reciba el Bizum, te avisará al teléfono facilitado para coordinar la recogida o el envío.
+                    </p>
+                  </div>
+                ) : paymentMethod === "bizum" ? (
+                  <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#cdeccb] space-y-2">
+                    <h5 className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b]">
+                      Pago por Bizum
+                    </h5>
+                    <p className="text-xs text-[#55645a] leading-relaxed">
+                      Hemos recibido tu pedido. Te llamaremos al teléfono que nos has facilitado para darte el número de Bizum. Pon tu código de pedido en el concepto.
                     </p>
                   </div>
                 ) : paymentMethod === "a_convenir" ? (

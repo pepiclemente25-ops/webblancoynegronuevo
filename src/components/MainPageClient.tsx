@@ -17,7 +17,7 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Footer } from "@/components/Footer";
 import { BookingModal } from "@/components/BookingModal";
-import { useCart, PURCHASES_ENABLED } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
 import {
   ShoppingBag,
   Sparkles,
@@ -51,7 +51,7 @@ type MasterTabOption = "all" | "products" | "services" | "gifts";
 type FilterType = "all" | "products" | "services";
 
 export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
-  const { addToCart } = useCart();
+  const { addToCart, comprasActivas: PURCHASES_ENABLED } = useCart();
 
   const products = data.products || [];
   const therapies = data.therapies || [];
@@ -1851,8 +1851,8 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </button>
                 ) : !PURCHASES_ENABLED ? (
                   <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#d3ebcf] text-center space-y-1">
-                    <p className="text-sm font-semibold text-[#212924]">Compra online próximamente</p>
-                    <p className="text-xs text-[#6e7d73]">Estamos terminando de cargar el catálogo. Consúltanos en tienda o por WhatsApp.</p>
+                    <p className="text-sm font-semibold text-[#212924]">Compra online en pausa</p>
+                    <p className="text-xs text-[#6e7d73]">Ahora mismo no se pueden hacer pedidos por la web. Consúltanos en tienda, por teléfono o por WhatsApp.</p>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">

@@ -13,13 +13,14 @@ interface CartContextType {
   totalPrice: number;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
+  /** Compras online abiertas. Lo decide la dueña desde el TPV (pestaña P.WEB). */
+  comprasActivas: boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-// Compra online desactivada temporalmente (catálogo incompleto).
-// Poner a true para reactivar cesta y compra.
-export const PURCHASES_ENABLED = false;
+// Las compras online se abren y cierran desde el TPV (pestaña P.WEB): ver /api/compras-estado.
+// Mientras no se sabe, están cerradas.
 
 const LOCAL_STORAGE_KEY = "blanco_negro_cart_v1";
 
@@ -27,6 +28,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [comprasActivas, setComprasActivas] = useState(false);
+
+  useEffect(() => {
+    let cancelado = false;
+    fetch("/api/compras-estado", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { activas: false }))
+      .then((d) => {
+        if (!cancelado) setComprasActivas(Boolean(d?.activas));
+      })
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   // Cargar carrito desde localStorage al iniciar
   useEffect(() => {
@@ -52,7 +67,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items, isMounted]);
 
   const addToCart = (product: ShopProduct, quantity = 1) => {
-    if (!PURCHASES_ENABLED) return;
+    if (!comprasActivas) return;
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -102,6 +117,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         totalPrice,
         isCartOpen,
         setIsCartOpen,
+        comprasActivas,
       }}
     >
       {children}
