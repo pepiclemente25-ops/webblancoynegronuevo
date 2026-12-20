@@ -18,7 +18,7 @@ export default async function AvisoLegalPage() {
   const d = datosTitular(data.config);
   const { titular: TITULAR_LEGAL, nif: NIF_TITULAR } = await getDatosLegales();
   return (
-    <PaginaLegal config={data.config} titulo="Aviso legal">
+    <PaginaLegal config={data.config} sections={data.sections} titulo="Aviso legal">
       <h2>Quién está detrás de esta web</h2>
       <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI), estos son los datos del titular:</p>
       <ul>

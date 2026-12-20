@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FECHA_TEXTOS_LEGALES } from "@/lib/site";
-import type { SiteConfig } from "@/types/content";
+import type { SiteConfig, WebSectionItem } from "@/types/content";
 
 /** Marco común de las páginas legales (aviso legal, privacidad, cookies, condiciones). */
-export function PaginaLegal({ config, titulo, children }: { config: SiteConfig; titulo: string; children: React.ReactNode }) {
+export function PaginaLegal({ config, sections, titulo, children }: { config: SiteConfig; sections?: WebSectionItem[]; titulo: string; children: React.ReactNode }) {
   return (
     <>
-      <Navbar config={config} />
+      <Navbar config={config} sections={sections} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-28 sm:px-6">
         <nav aria-label="Migas de pan" className="mb-6 text-sm text-[#2f9a3b]">
           <Link href="/" className="hover:underline">Inicio</Link> · <span className="text-[#212924]">{titulo}</span>
@@ -19,7 +19,7 @@ export function PaginaLegal({ config, titulo, children }: { config: SiteConfig; 
           {children}
         </div>
       </main>
-      <Footer config={config} />
+      <Footer config={config} sections={sections} />
     </>
   );
 }

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function CookiesPage() {
   const { data } = await getCatalogoSeo();
   return (
-    <PaginaLegal config={data.config} titulo="Política de cookies">
+    <PaginaLegal config={data.config} sections={data.sections} titulo="Política de cookies">
       <p>
         Las cookies son pequeños archivos que algunas webs guardan en tu navegador. Esta web <strong>no usa cookies de
         publicidad ni de estadísticas</strong>, y por eso no te pedimos que las aceptes.

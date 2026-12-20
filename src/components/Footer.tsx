@@ -7,13 +7,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { DESCRIPCION_NEGOCIO } from "@/lib/site";
 import { BrushWaves } from "./BrushWaves";
+import { enlaceOculto } from "@/lib/secciones";
 
 interface FooterProps {
   config: SiteConfig;
   section?: WebSectionItem;
+  /** Secciones de Diseño web del TPV: lo oculto allí se quita también del pie. */
+  sections?: WebSectionItem[];
 }
 
-export const Footer: React.FC<FooterProps> = ({ config, section }) => {
+export const Footer: React.FC<FooterProps> = ({ config, section: seccionPasada, sections }) => {
+  // Sección del pie: la pasada o la de la lista de secciones.
+  const section = seccionPasada || sections?.find((s) => s.tipoPlantilla === "footer" || s.idSeccion === "sec-footer");
+  const pieOculto = section?.activo === false;
+  const enlacesPie = [
+    { href: "/#inicio", texto: "Inicio" },
+    { href: "/#tienda", texto: "Tienda Holística & Minerales" },
+    { href: "/#carta-terapias", texto: "Carta de Terapias & Sesiones" },
+    { href: "/#sobre-mi", texto: "Sobre el Espacio & Filosofía" },
+    { href: "/sobre-mi", texto: "Sobre mí: Pepi, tu terapeuta" },
+    { href: "/#faq", texto: "Preguntas Frecuentes" },
+  ].filter((l) => !enlaceOculto(sections || [], l.href));
   const fContenido = section?.contenido || {};
   // Los datos de contacto salen de Ajustes del TPV (config). Los de la sección del pie solo si faltan,
   // porque ahí quedaban datos de ejemplo (teléfono 600 123 456, otro email).
@@ -34,9 +48,10 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
   return (
     <>
     <div className="bg-[#f7fbef]"><BrushWaves /></div>
-    <footer className="bg-[#14392a] text-[#cfd6d1] pt-16 pb-12 border-t border-[#235a42]">
+    <footer className={`bg-[#14392a] text-[#cfd6d1] ${pieOculto ? "pt-4" : "pt-16"} pb-12 border-t border-[#235a42]`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
+        {!pieOculto && (<>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#235a42]">
           
           {/* Logo y lema */}
@@ -77,36 +92,15 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
               Navegación Rápida
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm">
-              <li>
-                <a href="/#inicio" className="hover:text-white transition-colors">
-                  Inicio
-                </a>
-              </li>
-              <li>
-                <a href="/#tienda" className="hover:text-white transition-colors">
-                  Tienda Holística & Minerales
-                </a>
-              </li>
-              <li>
-                <a href="/#carta-terapias" className="hover:text-white transition-colors">
-                  Carta de Terapias & Sesiones
-                </a>
-              </li>
-              <li>
-                <a href="/#sobre-mi" className="hover:text-white transition-colors">
-                  Sobre el Espacio & Filosofía
-                </a>
-              </li>
-              <li>
-                <Link href="/sobre-mi" className="hover:text-white transition-colors">
-                  Sobre mí: Pepi, tu terapeuta
-                </Link>
-              </li>
-              <li>
-                <a href="/#faq" className="hover:text-white transition-colors">
-                  Preguntas Frecuentes
-                </a>
-              </li>
+              {enlacesPie.map((l) => (
+                <li key={l.href}>
+                  {l.href.startsWith("/#") ? (
+                    <a href={l.href} className="hover:text-white transition-colors">{l.texto}</a>
+                  ) : (
+                    <Link href={l.href} className="hover:text-white transition-colors">{l.texto}</Link>
+                  )}
+                </li>
+              ))}
               <li>
                 <a
                   href={`https://wa.me/${config.whatsapp || "34643630421"}?text=${encodeURIComponent(
@@ -158,6 +152,8 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
             {disclaimerLegal}
           </p>
         </div>
+
+        </>)}
 
         {/* Créditos y Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7a8880]">
