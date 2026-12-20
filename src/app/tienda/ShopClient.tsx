@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   SiteConfig,
   ShopProduct,
@@ -41,8 +41,11 @@ import {
   Heart,
   Sun,
   Flame,
+  Maximize2,
 } from "lucide-react";
 import Image from "next/image";
+import { FotoAmpliada } from "@/components/FotoAmpliada";
+import { subirAlListado } from "@/lib/subirAlListado";
 import Link from "next/link";
 
 interface ShopClientProps {
@@ -112,6 +115,14 @@ export const ShopClient: React.FC<ShopClientProps> = ({
 
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
+  // Al cambiar de página se lleva al cliente al principio del listado (no arriba del todo)
+  const listadoRef = useRef<HTMLElement | null>(null);
+  const subirTrasPaginar = useRef(false);
+  useEffect(() => {
+    if (!subirTrasPaginar.current) return;
+    subirTrasPaginar.current = false;
+    subirAlListado(listadoRef.current);
+  }, [currentPage]);
   const [itemsPerPage, setItemsPerPage] = useState<number>(12);
 
   // Estados de interfaz
@@ -124,6 +135,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [fotoAmpliadaAbierta, setFotoAmpliadaAbierta] = useState(false);
   const [modalQuantity, setModalQuantity] = useState(1);
   const [modalJustAdded, setModalJustAdded] = useState(false);
 
@@ -329,14 +341,14 @@ export const ShopClient: React.FC<ShopClientProps> = ({
 
   // Rotación automática cada 3 segundos (pausable por hover)
   useEffect(() => {
-    if (!selectedProduct || activeProductImages.length <= 1 || isCarouselPaused) return;
+    if (!selectedProduct || activeProductImages.length <= 1 || isCarouselPaused || fotoAmpliadaAbierta) return;
 
     const timer = setInterval(() => {
       setCurrentImgIndex((prev) => (prev + 1) % activeProductImages.length);
     }, 3000);
 
     return () => clearInterval(timer);
-  }, [selectedProduct, activeProductImages.length, isCarouselPaused]);
+  }, [selectedProduct, activeProductImages.length, isCarouselPaused, fotoAmpliadaAbierta]);
 
   // Navegación por teclado (Esc para cerrar, flechas para navegar fotos)
   useEffect(() => {
@@ -359,6 +371,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
 
   const handleOpenProduct = (product: ShopProduct) => {
     setSelectedProduct(product);
+    setFotoAmpliadaAbierta(false);
     setCurrentImgIndex(0);
     setIsCarouselPaused(false);
     setModalQuantity(1);
@@ -723,7 +736,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
         </section>
 
         {/* ================= REJILLA DE ARTÍCULOS ================= */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+        <section ref={listadoRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
           {products.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-[#d3ebcf] p-8 sm:p-12 max-w-lg mx-auto space-y-4 shadow-2xs">
               <div className="w-16 h-16 rounded-3xl bg-[#eff9e6] text-[#2f9a3b] mx-auto flex items-center justify-center shadow-inner">
@@ -952,7 +965,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   <button
                     onClick={() => {
                       setCurrentPage(1);
-                      window.scrollTo({ top: 350, behavior: "smooth" });
+                      subirTrasPaginar.current = true;
                     }}
                     className="hidden sm:flex p-2 rounded-xl border border-[#cfe6cb] bg-white text-[#4a584f] hover:bg-[#f1faea] transition-colors cursor-pointer"
                     title="Primera página"
@@ -964,7 +977,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                 <button
                   onClick={() => {
                     setCurrentPage((p) => Math.max(1, p - 1));
-                    window.scrollTo({ top: 350, behavior: "smooth" });
+                    subirTrasPaginar.current = true;
                   }}
                   disabled={currentPage === 1}
                   className="p-2 rounded-xl border border-[#cfe6cb] bg-white text-[#4a584f] hover:bg-[#f1faea] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
@@ -1004,7 +1017,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                         key={`page-${p}`}
                         onClick={() => {
                           setCurrentPage(p);
-                          window.scrollTo({ top: 350, behavior: "smooth" });
+                          subirTrasPaginar.current = true;
                         }}
                         className={`w-7 sm:w-8 h-8 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                           isCur
@@ -1021,7 +1034,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                 <button
                   onClick={() => {
                     setCurrentPage((p) => Math.min(totalPages, p + 1));
-                    window.scrollTo({ top: 350, behavior: "smooth" });
+                    subirTrasPaginar.current = true;
                   }}
                   disabled={currentPage === totalPages}
                   className="p-2 rounded-xl border border-[#cfe6cb] bg-white text-[#4a584f] hover:bg-[#f1faea] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
@@ -1034,7 +1047,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   <button
                     onClick={() => {
                       setCurrentPage(totalPages);
-                      window.scrollTo({ top: 350, behavior: "smooth" });
+                      subirTrasPaginar.current = true;
                     }}
                     className="hidden sm:flex p-2 rounded-xl border border-[#cfe6cb] bg-white text-[#4a584f] hover:bg-[#f1faea] transition-colors cursor-pointer"
                     title="Última página"
@@ -1705,12 +1718,26 @@ export const ShopClient: React.FC<ShopClientProps> = ({
               <X className="w-5 h-5" />
             </button>
 
+            {fotoAmpliadaAbierta && activeProductImages.length > 0 && (
+              <FotoAmpliada
+                imagenes={activeProductImages}
+                indiceInicial={Math.min(currentImgIndex, activeProductImages.length - 1)}
+                alt={selectedProduct.name}
+                onClose={(i) => {
+                  setCurrentImgIndex(i);
+                  setFotoAmpliadaAbierta(false);
+                }}
+              />
+            )}
+
             {/* COLUMNA IZQUIERDA: Galería y Carrusel de Fotos */}
             <div className="md:w-1/2 h-[40vh] sm:h-[45vh] md:h-full bg-[#eff9e6]/60 p-4 sm:p-6 md:p-8 flex flex-col items-center justify-between border-b md:border-b-0 md:border-r border-[#d3ebcf] select-none shrink-0 overflow-hidden">
               <div
-                className="relative w-full flex-1 max-h-[360px] md:max-h-none rounded-2xl overflow-hidden bg-white shadow-xs flex items-center justify-center group"
+                className="relative w-full flex-1 max-h-[360px] md:max-h-none rounded-2xl overflow-hidden bg-white shadow-xs flex items-center justify-center group cursor-zoom-in"
                 onMouseEnter={() => setIsCarouselPaused(true)}
                 onMouseLeave={() => setIsCarouselPaused(false)}
+                onClick={() => activeProductImages.length > 0 && setFotoAmpliadaAbierta(true)}
+                title="Ver la foto en grande"
               >
                 {activeProductImages[currentImgIndex] ? (
                   <Image
@@ -1757,6 +1784,23 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                     title="Foto siguiente"
                   >
                     <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+
+                {/* Lupa: ver la foto en grande */}
+                {activeProductImages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFotoAmpliadaAbierta(true);
+                    }}
+                    className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 pl-2.5 pr-3 h-9 rounded-full bg-white/90 hover:bg-white text-[#212924] text-xs font-semibold shadow-md border border-gray-200 cursor-pointer transition hover:scale-105"
+                    title="Ver la foto en grande"
+                    aria-label="Ver la foto en grande"
+                  >
+                    <Maximize2 className="w-4 h-4 text-[#2f9a3b]" />
+                    <span>Ampliar</span>
                   </button>
                 )}
 
@@ -1809,7 +1853,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
 
               {activeProductImages.length > 1 && (
                 <p className="text-[10px] text-[#718276] mt-2 text-center">
-                  Rotación automática cada 3s • Pasa el ratón para pausar
+                  Toca la foto para verla en grande • Cambia sola cada 3s
                 </p>
               )}
             </div>
