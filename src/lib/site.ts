@@ -32,6 +32,11 @@ export function conSlugs<T>(
   });
 }
 
+/** Titular por defecto de las páginas legales. El titular y el NIF reales se leen de Ajustes del TPV (src/lib/datosLegales.ts). */
+export const TITULAR_LEGAL = "Josefa Clemente Martínez";
+/** Fecha de la última revisión de los textos legales. */
+export const FECHA_TEXTOS_LEGALES = "20 de diciembre de 2026";
+
 // Nombre completo de la terapeuta (el TPV aún no lo envía a la web). El nombre corto ("Pepi") sale de la configuración.
 export const TERAPEUTA_NOMBRE_COMPLETO = "Josefa Clemente Martínez";
 
@@ -39,7 +44,7 @@ export const TERAPEUTA_NOMBRE_COMPLETO = "Josefa Clemente Martínez";
  * Aviso temporal de "web en actualización". Para quitarlo: cambiar a false (o borrar este bloque
  * y el componente AvisoPruebas) y publicar.
  */
-export const MOSTRAR_AVISO_PRUEBAS = true;
+export const MOSTRAR_AVISO_PRUEBAS = false;
 export const TEXTO_AVISO_PRUEBAS = "Web en pruebas: tratamientos y productos pueden ser erróneos";
 
 /** Descripción del negocio (solo los servicios que se ofrecen de verdad: quiromasaje, Reiki y tienda). */

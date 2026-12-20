@@ -1,4 +1,5 @@
 import { WebData, Therapy, Workshop, HarmonizationItem, Review, ShopProduct, WebSectionItem, FamiliaItem, BienestarPropositoItem, ExperienciaEstrellaData } from "@/types/content";
+import { euros } from "@/lib/precio";
 import { defaultWebData } from "@/data/defaultContent";
 import { formatImageUrl } from "@/lib/drive";
 import { getDb } from "@/lib/db";
@@ -212,7 +213,7 @@ function mapNeonTherapies(rows: any[]): Therapy[] {
       fullDescription: p.descripcion_completa || p.descripcion_corta || "Sesión individual realizada con técnicas tradicionales en nuestro espacio en Boiro.",
       benefits,
       duration: p.duracion_minutos ? `${p.duracion_minutos} min` : "",
-      priceNote: price > 0 ? `${price.toFixed(2)} € por sesión` : "Consultar sesión",
+      priceNote: price > 0 ? `${euros(price)} por sesión` : "Consultar sesión",
       imageUrl: formatImageUrl(rawImg, "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80"),
       badge: p.destacado || (p.es_servicio ? "Sesión Presencial" : undefined),
     };

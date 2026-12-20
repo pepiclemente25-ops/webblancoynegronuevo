@@ -1,4 +1,5 @@
 import { getCatalogoSeo, recortar } from "@/lib/seo";
+import { euros } from "@/lib/precio";
 import { SITE_URL, DESCRIPCION_NEGOCIO } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function GET() {
     ...terapias.map(({ slug, item }) => `- [${item.title}](${SITE_URL}/terapia/${slug}): ${recortar(item.shortDescription, 140)}`),
     "",
     "## Tienda",
-    ...productos.map(({ slug, item }) => `- [${item.name}](${SITE_URL}/producto/${slug}): ${recortar(item.shortDescription, 140)} (${item.price.toFixed(2)} €)`),
+    ...productos.map(({ slug, item }) => `- [${item.name}](${SITE_URL}/producto/${slug}): ${recortar(item.shortDescription, 140)} (${euros(item.price)})`),
     "",
     "## Más",
     `- [Inicio](${SITE_URL}/)`,

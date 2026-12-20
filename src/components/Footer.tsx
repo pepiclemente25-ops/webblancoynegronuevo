@@ -44,7 +44,8 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[#f1faea] border border-[#7fd6c2]/40 overflow-hidden flex items-center justify-center flex-shrink-0">
                 <Image
-                  src="/brand/logo-tarjeta.png"
+                  src="/brand/logo-tarjeta-160.webp"
+                unoptimized
                   alt={`Logo ${nombre}`}
                   width={40}
                   height={40}
@@ -160,7 +161,15 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
 
         {/* Créditos y Copyright */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7a8880]">
-          <p>© {new Date().getFullYear()} {nombre}. Todos los derechos reservados.</p>
+          <div className="flex flex-col items-center sm:items-start gap-2">
+            <p>© {new Date().getFullYear()} {nombre}. Todos los derechos reservados.</p>
+            <nav aria-label="Textos legales" className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1">
+              <Link href="/aviso-legal" className="hover:text-white transition-colors">Aviso legal</Link>
+              <Link href="/privacidad" className="hover:text-white transition-colors">Privacidad</Link>
+              <Link href="/cookies" className="hover:text-white transition-colors">Cookies</Link>
+              <Link href="/condiciones" className="hover:text-white transition-colors">Reservas y devoluciones</Link>
+            </nav>
+          </div>
           <div className="flex items-center gap-1">
             <span>Hecho con</span>
             <Heart className="w-3.5 h-3.5 text-[#7fd6c2] fill-[#7fd6c2]" />
