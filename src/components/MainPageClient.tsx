@@ -1071,7 +1071,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
         )}
 
         {/* ================= SECCIÓN 5: CARTA OFICIAL DE TERAPIAS & CUIDADOS (2 COLUMNAS) ================= */}
-        {terapiasSection?.activo !== false && (hayServiciosWeb || activeExperienciaEstrella.activo !== false) && (
+        {terapiasSection?.activo !== false && (
           <section
             id="carta-terapias"
             className="py-16 md:py-20 bg-white border-b border-[#d3ebcf] mb-16"
@@ -1090,7 +1090,13 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               </div>
 
               {/* Desglose temático en 2 Columnas con Fotografías */}
-              {hayServiciosWeb && (
+              {!hayServiciosWeb && (
+              <div className="max-w-2xl mx-auto mb-10 p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] text-center">
+                <p className="font-serif text-xl font-semibold text-[#1b261f]">Próximamente</p>
+                <p className="mt-2 text-sm text-gray-600">De momento no hay terapias disponibles. Si quieres información, escríbenos por WhatsApp.</p>
+              </div>
+            )}
+            {hayServiciosWeb && (
               <div className={`grid grid-cols-1 ${terapiasHolisticas.length > 0 && cuidadosManuales.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"} gap-8 mb-10`}>
                 {/* Columna 1: Sanación Energética & Reiki (Terapias) */}
                 {terapiasHolisticas.length > 0 && (
@@ -1291,20 +1297,11 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b] bg-[#e3f5e0] px-3 py-1 rounded-full">
                     {aboutSection?.contenido?.badge || "El Espacio Blanco Negro"}
                   </span>
-                  {/* Título, texto (Biografía) y frase se editan en el TPV: Diseño Web > "6. Sobre Pepi". */}
-                  <h2 className="font-serif text-3xl font-bold text-[#1b261f]">
-                    {aboutSection?.titulo || "Sobre mí"}
-                  </h2>
-                  <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                    {aboutSection?.contenido?.bio ||
-                      aboutSection?.contenido?.descripcion ||
-                      "¡Hola! Soy Josefa Clemente (Pepi). Como quiromasajista titulada por la Escuela Europea Parasanitaria (ESPS) y Maestra de Reiki formada por la Federación Española de Reiki, acompaño a las personas a encontrar momentos de calma y bienestar en su día a día."}
+                  {/* Texto fijo pedido por la tienda (no se edita desde el TPV). */}
+                  <h2 className="font-serif text-3xl font-bold text-[#1b261f]">Sobre mí</h2>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    ¡Hola! Soy Josefa Clemente (Pepi). Como quiromasajista titulada por la Escuela Europea Parasanitaria (ESPS) y Maestra de Reiki formada por la Federación Española de Reiki, acompaño a las personas a encontrar momentos de calma y bienestar en su día a día.
                   </p>
-                  {(aboutSection?.contenido?.fraseLema || aboutSection?.contenido?.lema) && (
-                    <p className="text-xs italic text-[#2f9a3b] font-serif border-l-2 border-[#2f9a3b] pl-3 py-1">
-                      &ldquo;{aboutSection.contenido.fraseLema || aboutSection.contenido.lema}&rdquo;
-                    </p>
-                  )}
                   <div className="pt-3 flex flex-wrap gap-4">
                     <button
                       onClick={() => handleWhatsAppBooking(`Cita general con ${aboutSection?.contenido?.nombreTerapeuta || "Pepi"}`)}

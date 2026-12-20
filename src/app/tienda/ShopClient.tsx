@@ -1130,7 +1130,6 @@ export const ShopClient: React.FC<ShopClientProps> = ({
         </section>
 
         {/* ================= SECCIÓN 3: CARTA OFICIAL DE TERAPIAS & CUIDADOS (2 COLUMNAS) ================= */}
-        {(hayServiciosWeb || activeExperienciaEstrella.activo !== false) && (
         <section
           id="carta-terapias"
           className="py-16 md:py-20 bg-white border-b border-[#d3ebcf] mb-16"
@@ -1149,6 +1148,12 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             </div>
 
             {/* Desglose temático en 2 Columnas con Fotografías */}
+            {!hayServiciosWeb && (
+              <div className="max-w-2xl mx-auto mb-10 p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] text-center">
+                <p className="font-serif text-xl font-semibold text-[#1b261f]">Próximamente</p>
+                <p className="mt-2 text-sm text-gray-600">De momento no hay terapias disponibles. Si quieres información, escríbenos por WhatsApp.</p>
+              </div>
+            )}
             {hayServiciosWeb && (
             <div className={`grid grid-cols-1 ${terapiasHolisticas.length > 0 && cuidadosManuales.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"} gap-8 mb-10`}>
               {/* Columna 1: Sanación Energética & Reiki (Terapias) */}
@@ -1328,7 +1333,6 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             )}
           </div>
         </section>
-        )}
 
         {/* Sección Discreta: ¿Cómo comprar y métodos de pago? (Bizum, Tienda y Envío) */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
