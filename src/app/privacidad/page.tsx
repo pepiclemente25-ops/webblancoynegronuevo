@@ -16,7 +16,7 @@ export default async function PrivacidadPage() {
   const d = datosTitular(data.config);
   const { titular: TITULAR_LEGAL, nif: NIF_TITULAR } = await getDatosLegales();
   return (
-    <PaginaLegal config={data.config} titulo="Política de privacidad">
+    <PaginaLegal config={data.config} sections={data.sections} titulo="Política de privacidad">
       <p>
         Aquí te contamos, de forma sencilla, qué datos tuyos usamos, para qué y qué derechos tienes. Cumplimos el Reglamento
         General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).

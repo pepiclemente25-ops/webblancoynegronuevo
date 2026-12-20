@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { euros } from "@/lib/precio";
+import { enlaceOculto } from "@/lib/secciones";
 import {
   WebData,
   ShopProduct,
@@ -540,10 +541,12 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
           config={config}
           section={heroSection}
           garantiasSection={garantiasSection}
+          sections={data.sections}
           onOpenBooking={() => handleOpenBooking()}
         />
 
         {/* ================= SECCIÓN 3: TIENDA INTEGRAL (CAPTURA 1 Y CAPTURA 2) ================= */}
+        {tiendaSection?.activo !== false && (
         <section id="tienda" className="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           {/* CABECERA PRINCIPAL (CAPTURA 1) */}
           <div className="text-center max-w-3xl mx-auto mb-8">
@@ -1002,6 +1005,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
             </div>
           )}
         </section>
+        )}
 
         {/* ================= SECCIÓN 4: GUÍA DE BIENESTAR CONSCIENTE ================= */}
         {bienestarSection?.activo !== false && (
@@ -1084,6 +1088,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       </div>
                     </div>
 
+                    {tiendaSection?.activo !== false && (
                     <div className="p-5 sm:p-6 pt-0">
                       <button
                         onClick={() => handleSelectBienestarCard(bienestar.id)}
@@ -1093,6 +1098,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                         <span className="text-sm">→</span>
                       </button>
                     </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -1506,7 +1512,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   )}
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#103324]">{sec.titulo}</h2>
                   <p className="text-sm text-[#5f7467] leading-relaxed whitespace-pre-line">{sec.contenido?.texto || sec.subtitulo}</p>
-                  {sec.contenido?.botonTexto && (
+                  {sec.contenido?.botonTexto && !enlaceOculto(data.sections, sec.contenido.botonLink || '#tienda') && (
                     <a
                       href={sec.contenido.botonLink || '#tienda'}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#1f6b29] shadow-md transition"
@@ -1572,7 +1578,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
       </main>
 
       {/* 9. FOOTER OFICIAL */}
-      <Footer config={config} section={footerSection} />
+      <Footer config={config} section={footerSection} sections={data.sections} />
 
       {/* ================= 10. MODAL DE PRODUCTO / TERAPIA GRANDE Y RESPONSIVE ================= */}
       {selectedProduct && (

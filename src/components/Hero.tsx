@@ -5,15 +5,19 @@ import { BrushWaves } from "./BrushWaves";
 import { SiteConfig, WebSectionItem } from "@/types/content";
 import { Sparkles, Calendar, ChevronDown } from "lucide-react";
 import Image from "next/image";
+import { enlaceOculto } from "@/lib/secciones";
 
 interface HeroProps {
   config: SiteConfig;
   section?: WebSectionItem;
   garantiasSection?: WebSectionItem;
+  /** Todas las secciones: los botones que llevan a una sección oculta en el TPV no se muestran. */
+  sections?: WebSectionItem[];
   onOpenBooking?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, onOpenBooking }) => {
+export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, sections, onOpenBooking }) => {
+  const heroOculto = section?.activo === false;
   const contenido = section?.contenido || {};
   const lema =
     contenido.lemaSuperior ||
@@ -69,7 +73,8 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
 
   return (
     <>
-      {/* SECCIÓN 1: HERO PRINCIPAL */}
+      {/* SECCIÓN 1: HERO PRINCIPAL (si está oculta en el TPV, solo queda el hueco del menú fijo) */}
+      {heroOculto ? <div id="inicio" className="pt-28 sm:pt-32" /> : (
       <section
         id="inicio"
         className="relative pt-32 pb-20 sm:pt-36 md:pt-40 md:pb-28 overflow-hidden bg-gradient-to-b from-[#f1fae6] via-[#e9f8f2] to-[#f7fbef] border-b border-[#d6ebd0]"
@@ -92,6 +97,7 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
               </p>
 
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-8">
+                {!enlaceOculto(sections, boton1Link) && (
                 <a
                   href={boton1Link}
                   className="px-7 sm:px-8 py-3.5 rounded-full bg-[#2f9a3b] hover:bg-[#1f6b29] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 group cursor-pointer"
@@ -99,6 +105,8 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
                   <span>{boton1Texto}</span>
                   <ChevronDown className="w-4 h-4 text-[#7fd6c2] group-hover:translate-y-0.5 transition-transform" />
                 </a>
+                )}
+                {!enlaceOculto(sections, boton2Link) && (
                 <a
                   href={boton2Link}
                   className="px-6 sm:px-7 py-3.5 rounded-full bg-white border border-[#cdeccb] hover:bg-[#eefaec] text-[#237a2d] text-sm font-bold shadow-xs transition-all flex items-center gap-2 cursor-pointer"
@@ -106,6 +114,7 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
                   <Calendar className="w-4 h-4 text-[#2f9a3b]" />
                   <span>{boton2Texto}</span>
                 </a>
+                )}
               </div>
 
               {/* Chips informativos inferiores del Hero */}
@@ -167,6 +176,7 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
           </div>
         </div>
       </section>
+      )}
 
       {/* BANDA DE GARANTÍAS (sec-garantias) */}
       {showGarantias && tarjetasGarantias.length > 0 && (

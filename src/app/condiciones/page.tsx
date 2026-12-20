@@ -15,7 +15,7 @@ export default async function CondicionesPage() {
   const { data } = await getCatalogoSeo();
   const d = datosTitular(data.config);
   return (
-    <PaginaLegal config={data.config} titulo="Reservas, recogida y devoluciones">
+    <PaginaLegal config={data.config} sections={data.sections} titulo="Reservas, recogida y devoluciones">
       <p>
         Por ahora <strong>no hacemos envíos</strong>. Desde la web puedes reservar artículos y recogerlos en la tienda
         {d.direccion ? <> ({d.direccion})</> : null}. Estas condiciones explican cómo funciona.

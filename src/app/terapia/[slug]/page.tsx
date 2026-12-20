@@ -71,7 +71,7 @@ export default async function TerapiaPage({ params }: Props) {
 
   return (
     <>
-      <Navbar config={config} />
+      <Navbar config={config} sections={cat.data.sections} />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-28 sm:px-6">
         <JsonLd data={jsonLd} />
         <JsonLd data={migas} />
@@ -103,7 +103,7 @@ export default async function TerapiaPage({ params }: Props) {
           </div>
         </article>
       </main>
-      <Footer config={config} />
+      <Footer config={config} sections={cat.data.sections} />
     </>
   );
 }

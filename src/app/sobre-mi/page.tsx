@@ -61,7 +61,7 @@ export default async function SobreMiPage() {
 
   return (
     <>
-      <Navbar config={c} />
+      <Navbar config={c} sections={data.sections} />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-28 sm:px-6">
         <JsonLd data={persona} />
         <JsonLd data={migas} />
@@ -143,8 +143,12 @@ export default async function SobreMiPage() {
             className="mt-6 h-auto w-full rounded-2xl shadow-md"
           />
           <p className="mt-4">
-            <Link href="/#carta-terapias" className="font-semibold text-[#2f9a3b] hover:underline">Ver terapias y reservar</Link>
-            {" · "}
+            {terapias.length > 0 ? (
+              <>
+                <Link href="/#carta-terapias" className="font-semibold text-[#2f9a3b] hover:underline">Ver terapias y reservar</Link>
+                {" · "}
+              </>
+            ) : null}
             <Link href="/" className="font-semibold text-[#2f9a3b] hover:underline">Volver al inicio</Link>
           </p>
         </section>
@@ -154,7 +158,7 @@ export default async function SobreMiPage() {
             "Las terapias y actividades ofrecidas son herramientas de bienestar, relajación y desarrollo personal. En ningún caso constituyen un acto médico ni sustituyen tratamientos médicos o psicológicos."}
         </p>
       </main>
-      <Footer config={c} />
+      <Footer config={c} sections={data.sections} />
     </>
   );
 }

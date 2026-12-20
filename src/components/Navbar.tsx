@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import { enlaceOculto } from "@/lib/secciones";
 
 interface NavbarProps {
   config: SiteConfig;
@@ -35,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({ config, sections, onOpenBooking 
     { name: "Terapias", href: "/#carta-terapias" },
     { name: "El espacio", href: "/#sobre-mi" },
     { name: "Sobre mí", href: "/sobre-mi" },
-  ];
+  ].filter((l) => !enlaceOculto(sections, l.href));
 
   const resolveHref = (href: string) => {
     return href;
