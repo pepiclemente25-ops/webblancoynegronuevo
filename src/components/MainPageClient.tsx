@@ -3,6 +3,8 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { euros } from "@/lib/precio";
 import { enlaceOculto } from "@/lib/secciones";
+import { BotonCompartir } from "@/components/BotonCompartir";
+import { conSlugs, SITE_URL } from "@/lib/site";
 import {
   WebData,
   ShopProduct,
@@ -54,6 +56,9 @@ interface MainPageClientProps {
 type SortOption = "featured" | "price-asc" | "price-desc" | "name-asc" | "name-desc";
 type MasterTabOption = "all" | "products" | "services" | "gifts";
 type FilterType = "all" | "products" | "services";
+
+/** Por ahora no hay envíos: se ocultan los textos de la ficha que hablan de envío o entrega a domicilio. */
+const hablaDeEnvio = (t?: string) => /env[ií]o|domicilio|24-48/i.test(t || "");
 
 export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   const { addToCart, comprasActivas: PURCHASES_ENABLED } = useCart();
@@ -395,6 +400,48 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedProduct, activeProductImages.length]);
+
+  // Dirección propia de cada producto (/producto/slug), igual que las fichas del servidor (lib/seo.ts).
+  const slugPorProducto = useMemo(() => {
+    const m = new Map<string, string>();
+    if (tiendaSection?.activo === false) return m;
+    const soloProductos = (data.products || []).filter((p) => !p.esServicio && p.category !== "terapias");
+    conSlugs(soloProductos, (p) => p.name, (p) => p.id).forEach(({ slug, item }) => m.set(item.id, slug));
+    return m;
+  }, [data.products, tiendaSection]);
+  const urlProducto = (p: ShopProduct) => {
+    const slug = slugPorProducto.get(p.id);
+    return slug ? `${SITE_URL}/producto/${slug}` : "";
+  };
+
+  // Al abrir la ventana de un producto, la barra de direcciones muestra su enlace; al cerrarla, vuelve.
+  // El botón "atrás" del móvil cierra la ventana en vez de salir de la web.
+  const historialProducto = useRef(false);
+  useEffect(() => {
+    const slug = selectedProduct ? slugPorProducto.get(selectedProduct.id) : undefined;
+    if (slug) {
+      const ruta = `/producto/${slug}`;
+      if (!historialProducto.current) {
+        window.history.pushState({ ...window.history.state, bynProducto: true }, "", ruta);
+        historialProducto.current = true;
+      } else if (window.location.pathname !== ruta) {
+        window.history.replaceState({ ...window.history.state, bynProducto: true }, "", ruta);
+      }
+    } else if (historialProducto.current) {
+      historialProducto.current = false;
+      if (window.history.state?.bynProducto) window.history.back();
+    }
+  }, [selectedProduct, slugPorProducto]);
+  useEffect(() => {
+    const alVolver = () => {
+      if (historialProducto.current && !window.history.state?.bynProducto) {
+        historialProducto.current = false;
+        setSelectedProduct(null);
+      }
+    };
+    window.addEventListener("popstate", alVolver);
+    return () => window.removeEventListener("popstate", alVolver);
+  }, []);
 
   const handleOpenProduct = (product: ShopProduct) => {
     setSelectedProduct(product);
@@ -791,8 +838,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                         )}
                       </div>
 
+                      {/* Compartir enlace del producto */}
+                      {urlProducto(product) && (
+                        <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-10">
+                          <BotonCompartir url={urlProducto(product)} titulo={product.name} variante="icono" />
+                        </div>
+                      )}
+
                       {/* Familia / Categoría pill */}
-                      <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto">
+                      <div className="absolute bottom-2 left-2 right-12 sm:bottom-3 sm:left-3 sm:right-auto">
                         <span className="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-[#212924] text-[10px] font-semibold shadow-2xs">
                           {(product.familiaNombre && !product.familiaNombre.toLowerCase().includes("sin asignaci")) ? product.familiaNombre : (product.categoryLabel && !product.categoryLabel.toLowerCase().includes("sin asignaci")) ? product.categoryLabel : "Bienestar"}
                         </span>
@@ -1587,7 +1641,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
           onClick={() => setSelectedProduct(null)}
         >
           <div
-            className="relative bg-white rounded-3xl w-[96vw] max-w-5xl h-[92vh] sm:h-[88vh] max-h-[900px] overflow-hidden shadow-2xl border border-[#d3ebcf] flex flex-col md:flex-row my-auto"
+            className="relative bg-white rounded-3xl w-[96vw] max-w-5xl h-[92vh] sm:h-[88vh] md:h-[min(86vh,700px)] max-h-[900px] overflow-hidden shadow-2xl border border-[#d3ebcf] flex flex-col md:flex-row my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Botón Cerrar */}
@@ -1792,6 +1846,34 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </span>
                 </div>
 
+                {/* Reservar (mientras no hay compra online) y compartir */}
+                {!selectedProduct.esServicio && !PURCHASES_ENABLED && config.whatsapp && (
+                  <a
+                    href={`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(
+                      `Hola Pepi, me gustaría reservar «${selectedProduct.name}» (${euros(selectedProduct.price)}) para recogerlo en la tienda.${urlProducto(selectedProduct) ? `\n${urlProducto(selectedProduct)}` : ""}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`w-full py-3.5 rounded-2xl font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 ${
+                      selectedProduct.inStock ? "bg-[#25D366] hover:bg-[#1ebe5b] text-white" : "bg-white border border-[#cdeccb] text-[#237a2d] hover:bg-[#eefaec]"
+                    }`}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>{selectedProduct.inStock ? "Reservar por WhatsApp" : "Preguntar cuándo vuelve"}</span>
+                  </a>
+                )}
+                {urlProducto(selectedProduct) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <BotonCompartir url={urlProducto(selectedProduct)} titulo={selectedProduct.name} />
+                    <a
+                      href={urlProducto(selectedProduct).replace(SITE_URL, "")}
+                      className="text-xs font-semibold text-[#2f9a3b] hover:underline"
+                    >
+                      Abrir página del producto
+                    </a>
+                  </div>
+                )}
+
                 {/* Descripción Corta */}
                 {selectedProduct.shortDescription && (
                   <p className="text-xs sm:text-sm text-[#4a584f] leading-relaxed whitespace-pre-line">
@@ -1827,11 +1909,11 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   // Si el producto tiene definido camposFichaWeb (es un array), respetamos estrictamente su configuración (incluso si todos están inactivos/desmarcados)
                   const camposAMostrar: Array<{ id: string; etiqueta: string; valor: string; icono?: string }> = Array.isArray(selectedProduct.camposFichaWeb)
                     ? selectedProduct.camposFichaWeb
-                        .filter((c) => c && c.activo !== false && (c.valor || '').trim() !== '')
+                        .filter((c) => c && c.activo !== false && (c.valor || '').trim() !== '' && !hablaDeEnvio(`${c.etiqueta} ${c.valor}`))
                         .map(c => ({ id: c.id, etiqueta: (c.etiqueta || '').trim() || 'Detalle', valor: c.valor.trim(), icono: c.icono }))
                     : [
-                        ...(selectedProduct.presentacionTexto?.trim() ? [{ id: 'pres', etiqueta: 'Presentación', valor: selectedProduct.presentacionTexto.trim(), icono: '✨' }] : []),
-                        ...(selectedProduct.entregaUbicacionTexto?.trim() ? [{ id: 'ent', etiqueta: 'Entrega / Ubicación', valor: selectedProduct.entregaUbicacionTexto.trim(), icono: '🏪' }] : []),
+                        ...(selectedProduct.presentacionTexto?.trim() && !hablaDeEnvio(selectedProduct.presentacionTexto) ? [{ id: 'pres', etiqueta: 'Presentación', valor: selectedProduct.presentacionTexto.trim(), icono: '✨' }] : []),
+                        ...(selectedProduct.entregaUbicacionTexto?.trim() && !hablaDeEnvio(selectedProduct.entregaUbicacionTexto) ? [{ id: 'ent', etiqueta: 'Entrega / Ubicación', valor: selectedProduct.entregaUbicacionTexto.trim(), icono: '🏪' }] : []),
                       ];
 
                   // Compromiso Blanco Negro: SOLO si compromisoActivo no es false
@@ -1842,6 +1924,24 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
 
                   return (
                     <>
+                      {/* Cómo se recoge (datos de Ajustes del TPV) */}
+                      {!selectedProduct.esServicio && (
+                        <ul className="space-y-2 text-xs text-[#3b4740]">
+                          <li className="flex items-start gap-2.5">
+                            <Store className="w-4 h-4 text-[#2f9a3b] shrink-0 mt-0.5" />
+                            <span>
+                              <strong>Recogida en la tienda</strong>
+                              {config.address ? <>: {[config.address, config.city].filter(Boolean).join(", ")}</> : null}
+                              {config.schedule ? <span className="block text-[#6e7d73]">{config.schedule}</span> : null}
+                            </span>
+                          </li>
+                          <li className="flex items-start gap-2.5">
+                            <CheckCircle2 className="w-4 h-4 text-[#2f9a3b] shrink-0 mt-0.5" />
+                            <span>Te la guardamos 7 días y pagas al recogerla. <a href="/condiciones" target="_blank" className="underline hover:text-[#2f9a3b]">Condiciones</a></span>
+                          </li>
+                        </ul>
+                      )}
+
                       {camposAMostrar.length > 0 && (
                         <div className={`grid gap-2.5 pt-2 text-xs text-gray-700 ${camposAMostrar.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
                           {camposAMostrar.map((campo, idx) => (
@@ -1878,7 +1978,8 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 })()}
               </div>
 
-              {/* Acciones de Compra / Reserva */}
+              {/* Acciones de Compra / Reserva (con la compra online cerrada, la reserva va arriba) */}
+              {(selectedProduct.esServicio || PURCHASES_ENABLED) && (
               <div className="pt-4 border-t border-[#d3ebcf] space-y-2 mt-4">
                 {selectedProduct.esServicio ? (
                   <button
@@ -1893,11 +1994,6 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                     <Calendar className="w-4 h-4 text-[#7fd6c2]" />
                     <span>Reservar Cita Presencial</span>
                   </button>
-                ) : !PURCHASES_ENABLED ? (
-                  <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#d3ebcf] text-center space-y-1">
-                    <p className="text-sm font-semibold text-[#212924]">Compra online en pausa</p>
-                    <p className="text-xs text-[#6e7d73]">Ahora mismo no se pueden hacer pedidos por la web. Consúltanos en tienda, por teléfono o por WhatsApp.</p>
-                  </div>
                 ) : (
                   <div className="flex items-center gap-3">
                     {/* Selector de cantidad */}
@@ -1970,6 +2066,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </p>
                 )}
               </div>
+              )}
             </div>
           </div>
         </div>
