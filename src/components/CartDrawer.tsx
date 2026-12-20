@@ -26,19 +26,18 @@ import Image from "next/image";
 
 type DrawerStep = "cart" | "checkout" | "success";
 
-// Bizum desactivado: el número mostrado era ficticio (600 123 456).
-// Para reactivarlo, poner a true y pasar el teléfono real de Bizum a <CartDrawer />.
+// Bizum desactivado de momento. Para reactivarlo, poner a true.
+// El número de Bizum es el teléfono de Ajustes del TPV: lo devuelve /api/order al guardar el pedido.
+// Si no hay teléfono configurado, no se muestran las instrucciones de Bizum.
 const BIZUM_ENABLED = false;
 
-interface CartDrawerProps {
-  phoneDisplay?: string;
-  bizumPhone?: string;
+/** "600123456" -> "600 123 456" (solo si son 9 cifras; si no, se deja tal cual). */
+function formatearTelefono(t: string): string {
+  const cifras = t.replace(/[^0-9]/g, "");
+  return cifras.length === 9 ? `${cifras.slice(0, 3)} ${cifras.slice(3, 6)} ${cifras.slice(6)}` : t.trim();
 }
 
-export const CartDrawer: React.FC<CartDrawerProps> = ({
-  phoneDisplay = "600 123 456",
-  bizumPhone = "600123456",
-}) => {
+export const CartDrawer: React.FC = () => {
   const {
     items,
     isCartOpen,
@@ -77,6 +76,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     orderDate: string;
     finalTotal: number;
     clientName: string;
+    bizumPhone: string;
   } | null>(null);
 
   // Estados de copiado
@@ -142,6 +142,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         orderDate: data.orderDate,
         finalTotal: totalPrice,
         clientName: clientName.trim(),
+        bizumPhone: typeof data.bizumPhone === "string" ? data.bizumPhone : "",
       });
 
       // Vaciar carrito
@@ -648,7 +649,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
 
                 {/* Instrucciones de Pago */}
-                {BIZUM_ENABLED && paymentMethod === "bizum" ? (
+                {BIZUM_ENABLED && paymentMethod === "bizum" && orderResult.bizumPhone ? (
                   <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#cdeccb] space-y-3">
                     <div className="flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-[#2f9a3b]" />
@@ -661,11 +662,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#d3ebcf]">
                         <div>
                           <span className="text-[10px] text-gray-500 block">Número de teléfono:</span>
-                          <strong className="text-sm text-[#212924]">{phoneDisplay}</strong>
+                          <strong className="text-sm text-[#212924]">{formatearTelefono(orderResult.bizumPhone)}</strong>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy(bizumPhone, "bizumPhone")}
+                          onClick={() => handleCopy(orderResult.bizumPhone.replace(/[^0-9+]/g, ""), "bizumPhone")}
                           className="px-2.5 py-1 rounded-lg bg-[#e3f5e0] hover:bg-[#cdeccb] text-[#2f9a3b] text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1"
                         >
                           {copiedField === "bizumPhone" ? (

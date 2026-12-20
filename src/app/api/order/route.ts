@@ -1,6 +1,53 @@
 ﻿import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 
+type Sql = NonNullable<ReturnType<typeof getDb>>;
+
+// La tabla la lee el TPV (apartado "Pedidos web"). Se crea aquí por si aún no existe,
+// una sola vez por arranque del servidor.
+let tablaLista = false;
+async function asegurarTabla(sql: Sql) {
+  if (tablaLista) return;
+  await sql.query(`
+    CREATE TABLE IF NOT EXISTS pedidos_web (
+      id varchar PRIMARY KEY,
+      numero_pedido varchar,
+      cliente_nombre text,
+      cliente_email text,
+      cliente_telefono text,
+      entrega_tipo varchar,
+      direccion text,
+      ciudad text,
+      codigo_postal varchar,
+      metodo_pago varchar,
+      total numeric(10,2),
+      items jsonb,
+      estado varchar DEFAULT 'pendiente',
+      notas text,
+      created_at timestamptz DEFAULT NOW(),
+      updated_at timestamptz DEFAULT NOW()
+    )
+  `);
+  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT NOW()`);
+  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT NOW()`);
+  tablaLista = true;
+}
+
+/** Teléfono de la tienda tal como está en Ajustes del TPV (lo sube el TPV a configuracion_web). */
+async function telefonoTienda(sql: Sql): Promise<string> {
+  try {
+    const rows = (await sql.query(
+      "SELECT clave, valor FROM configuracion_web WHERE lower(clave) IN ('telefono', 'phone')"
+    )) as { clave: string; valor: string | null }[];
+    const v = rows.map((r) => String(r.valor || "").trim()).find((x) => x.length > 0);
+    return v || "";
+  } catch {
+    return "";
+  }
+}
+
+const recortar = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -19,7 +66,7 @@ export async function POST(request: Request) {
     } = body;
 
     // Validación básica
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!items || !Array.isArray(items) || items.length === 0 || items.length > 200) {
       return NextResponse.json(
         { success: false, message: "La cesta está vacía" },
         { status: 400 }
@@ -33,7 +80,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Generar identificador de pedido único profesional
+    const sql = getDb();
+    if (!sql) {
+      console.error("[Pedido] Sin base de datos configurada: no se puede guardar el pedido.");
+      return NextResponse.json(
+        { success: false, message: "Ahora mismo no podemos registrar pedidos. Por favor, llámanos o escríbenos por WhatsApp." },
+        { status: 503 }
+      );
+    }
+
+    // Identificador de pedido
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const orderId = `BYN-${randomSuffix}`;
     const orderDate = new Date().toLocaleString("es-ES", {
@@ -42,43 +98,51 @@ export async function POST(request: Request) {
       timeStyle: "short",
     });
 
-    // Guardar pedido en Neon Postgres si está configurado
-    const sql = getDb();
-    if (sql) {
-      try {
-        await sql.query(
-          `INSERT INTO pedidos_web (
-            id, numero_pedido, cliente_nombre, cliente_email, cliente_telefono,
-            entrega_tipo, direccion, ciudad, codigo_postal, metodo_pago,
-            total, items, estado, notas
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-          [
-            `ped-${Date.now()}-${randomSuffix}`,
-            orderId,
-            clientName,
-            clientEmail,
-            clientPhone,
-            deliveryType || 'recogida_tienda',
-            clientAddress || '',
-            clientCity || '',
-            clientPostalCode || '',
-            paymentMethod || 'bizum',
-            Number(total) || 0,
-            JSON.stringify(items),
-            'pendiente',
-            notes || ''
-          ]
-        );
-        console.log(`[Neon] Pedido ${orderId} registrado exitosamente en la base de datos.`);
-      } catch (dbErr) {
-        console.warn("[Neon] Aviso al registrar pedido en base de datos:", dbErr);
-      }
+    // Guardar el pedido. Si no se guarda, el cliente lo sabe (antes se le decía "recibido" aunque fallara).
+    try {
+      await asegurarTabla(sql);
+      await sql.query(
+        `INSERT INTO pedidos_web (
+          id, numero_pedido, cliente_nombre, cliente_email, cliente_telefono,
+          entrega_tipo, direccion, ciudad, codigo_postal, metodo_pago,
+          total, items, estado, notas, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW(), NOW())`,
+        [
+          `ped-${Date.now()}-${randomSuffix}`,
+          orderId,
+          recortar(clientName, 200),
+          recortar(clientEmail, 200),
+          recortar(clientPhone, 50),
+          recortar(deliveryType || "tienda", 30),
+          recortar(clientAddress, 300),
+          recortar(clientCity, 100),
+          recortar(clientPostalCode, 20),
+          recortar(paymentMethod || "tienda", 30),
+          Number(total) || 0,
+          JSON.stringify(items),
+          "pendiente",
+          recortar(notes, 2000),
+        ]
+      );
+    } catch (dbErr) {
+      console.error("[Pedido] No se pudo guardar el pedido en Neon:", dbErr);
+      const tel = await telefonoTienda(sql);
+      return NextResponse.json(
+        {
+          success: false,
+          message: tel
+            ? `No hemos podido registrar tu pedido. Inténtalo de nuevo o llámanos al ${tel}.`
+            : "No hemos podido registrar tu pedido. Inténtalo de nuevo en unos minutos.",
+        },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
       success: true,
       orderId,
       orderDate,
+      bizumPhone: await telefonoTienda(sql),
       message: "Pedido registrado con éxito",
     });
   } catch (error) {
