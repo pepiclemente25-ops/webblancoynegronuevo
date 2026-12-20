@@ -31,12 +31,10 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: { default: TITULO, template: "%s | Blanco Negro" },
     description:
-      "Espacio de sanación y bienestar integral: Quiromasaje terapéutico, Reiki Usui, Registros Akáshicos, Respiración consciente, talleres y armonización energética.",
+      "Espacio de bienestar en Boiro (A Coruña): quiromasaje, Reiki y una tienda de artículos para tu bienestar.",
     keywords: [
       "quiromasaje",
       "reiki",
-      "registros akashicos",
-      "respiracion consciente",
       "terapias holisticas",
       "armonizacion energetica",
       "aromaterapia",
@@ -46,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: esDominioPrincipal ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       title: TITULO,
-      description: "Reconecta con tu equilibrio natural: Quiromasaje, Reiki, Registros Akáshicos y Bienestar Holístico.",
+      description: "Quiromasaje, Reiki y tienda de bienestar en Boiro (A Coruña).",
       type: "website",
       locale: "es_ES",
       url: SITE_URL,

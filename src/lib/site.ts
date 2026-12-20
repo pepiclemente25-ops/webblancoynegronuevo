@@ -41,3 +41,7 @@ export const TERAPEUTA_NOMBRE_COMPLETO = "Josefa Clemente Martínez";
  */
 export const MOSTRAR_AVISO_PRUEBAS = true;
 export const TEXTO_AVISO_PRUEBAS = "Web en pruebas: tratamientos y productos pueden ser erróneos";
+
+/** Descripción del negocio (solo los servicios que se ofrecen de verdad: quiromasaje, Reiki y tienda). */
+export const DESCRIPCION_NEGOCIO =
+  "Espacio de bienestar en Boiro (A Coruña): quiromasaje, Reiki y una tienda de artículos para tu bienestar.";
