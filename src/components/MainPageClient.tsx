@@ -11,8 +11,6 @@ import {
   ExperienciaEstrellaData,
 } from "@/types/content";
 import {
-  defaultFamilias,
-  defaultBienestares,
   defaultExperienciaEstrella,
 } from "@/lib/content";
 import { Navbar } from "@/components/Navbar";
@@ -71,7 +69,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
 
   // Familias, Bienestares y Experiencia Estrella configurados o defaults
   const activeFamilias = useMemo(() => {
-    const list = data.familias && data.familias.length > 0 ? data.familias : defaultFamilias;
+    const list = data.familias || [];
     return list.filter((f) => {
       // 1. Si es 'Sin asignación' o está explícitamente desactivada
       if (f.id === 'sin-asignacion' || f.id === 'sin_asignacion' || (f.nombre && f.nombre.toLowerCase().includes('sin asignaci'))) return false;
@@ -92,7 +90,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   const activeBienestares = useMemo(() => {
     const baseList = data.bienestares && data.bienestares.length > 0
       ? data.bienestares.filter((b) => b.activo !== false).sort((a, b) => (a.orden || 0) - (b.orden || 0))
-      : defaultBienestares;
+      : [];
 
     const bloques = bienestarSection?.contenido?.bloques;
     if (Array.isArray(bloques) && bloques.length > 0) {
@@ -112,6 +110,16 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     }
     return baseList;
   }, [data.bienestares, bienestarSection]);
+
+  // Guía de Bienestar: solo los propósitos que tengan algún artículo visible en la web.
+  const guiaBienestares = useMemo(() => {
+    const conArticulos = new Set<string>();
+    (data.products || []).forEach((p) => {
+      if (p.bienestarId) conArticulos.add(p.bienestarId);
+      (p.bienestarIds || []).forEach((b) => b && conArticulos.add(b));
+    });
+    return activeBienestares.filter((b) => conArticulos.has(b.id));
+  }, [activeBienestares, data.products]);
 
   const activeExperienciaEstrella = useMemo(() => {
     const base = data.experienciaEstrella || defaultExperienciaEstrella;
@@ -452,6 +460,14 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
 
   // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
   const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
+
+  // Google Maps con la dirección de Ajustes del TPV (los enlaces guardados en secciones eran genéricos).
+  const mapaUrl = useMemo(() => {
+    const dir = [config.address, config.city].filter(Boolean).join(", ");
+    return dir
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}`
+      : config.googleMapsUrl;
+  }, [config.address, config.city, config.googleMapsUrl]);
 
   // Foto de la sección "El espacio": la de Pepi, salvo que en el TPV se haya subido una foto propia
   // (las fotos de ejemplo de Unsplash no cuentan).
@@ -999,8 +1015,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 </p>
               </div>
 
+              {guiaBienestares.length === 0 && (
+                <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] text-center">
+                  <p className="font-serif text-xl font-semibold text-[#1b261f]">Próximamente</p>
+                  <p className="mt-2 text-sm text-gray-600">Estamos preparando la selección de artículos para cada propósito.</p>
+                </div>
+              )}
+              {guiaBienestares.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {activeBienestares.map((bienestar) => (
+                {guiaBienestares.map((bienestar) => (
                   <div
                     key={bienestar.id}
                     className="bg-white rounded-3xl border border-[#d3ebcf] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
@@ -1066,6 +1089,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </section>
         )}
@@ -1311,7 +1335,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       <span>{aboutSection?.contenido?.botonCitaTexto || `Pedir cita con ${aboutSection?.contenido?.nombreTerapeuta || "Pepi"}`}</span>
                     </button>
                     <a
-                      href={aboutSection?.contenido?.botonUbicacionLink || config.googleMapsUrl || "#contacto"}
+                      href={mapaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-6 py-3 rounded-full border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition"
@@ -1357,9 +1381,9 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               />
             </div>
             <div className="pt-6 flex flex-wrap gap-4">
-              {config.googleMapsUrl && (
+              {mapaUrl && (
                 <a
-                  href={config.googleMapsUrl}
+                  href={mapaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"

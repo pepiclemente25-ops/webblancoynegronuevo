@@ -14,16 +14,19 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ config, section }) => {
   const fContenido = section?.contenido || {};
-  const nombre = fContenido.nombre || config.name || "Blanco Negro";
+  // Los datos de contacto salen de Ajustes del TPV (config). Los de la sección del pie solo si faltan,
+  // porque ahí quedaban datos de ejemplo (teléfono 600 123 456, otro email).
+  const marca = (t: string) => (t || "").replace(/blanco\s+y\s+negro/gi, "Blanco Negro");
+  const nombre = marca(config.name || fContenido.nombre || "Blanco Negro");
   const tagline = fContenido.tagline || config.tagline || "Terapias Holísticas y Bienestar · Boiro";
-  const descripcion = fContenido.descripcion || config.description ||
+  const descripcion = marca(fContenido.descripcion || config.description) ||
     "Espacio dedicado a la reconexión profunda entre cuerpo, mente y alma. Terapias naturales, productos conscientes y bienestar integral.";
-  const direccion = fContenido.direccion || config.address || "Rúa Estatuto de Galicia, 39";
-  const ciudad = fContenido.ciudad || config.city || "Boiro (A Coruña)";
-  const telefono = fContenido.telefono || config.phoneDisplay || config.phone || "643 630 421";
-  const email = fContenido.email || config.email || "info@blanconegro.es";
-  const horario = fContenido.horario || "";
-  const disclaimerLegal = fContenido.disclaimerLegal || config.disclaimerLegal ||
+  const direccion = config.address || fContenido.direccion || "Rúa Estatuto de Galicia, 39";
+  const ciudad = config.city || fContenido.ciudad || "Boiro (A Coruña)";
+  const telefono = config.phoneDisplay || config.phone || "643 630 421";
+  const email = config.email || "info@blanconegro.es";
+  const horario = config.schedule || "";
+  const disclaimerLegal = marca(fContenido.disclaimerLegal || config.disclaimerLegal || "") ||
     `Las terapias y actividades ofrecidas en ${nombre} (quiromasaje, reiki, registros akáshicos y ejercicios de respiración) son herramientas de bienestar integral, relajación y desarrollo personal. En ningún caso constituyen un acto médico oficial ni pretenden diagnosticar, tratar o sustituir tratamientos médicos, farmacológicos o psicológicos convencionales.`;
 
   return (
