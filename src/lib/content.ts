@@ -231,6 +231,10 @@ function mapNeonSections(rows: any[]): WebSectionItem[] {
           content = JSON.parse(content);
         } catch {}
       }
+      // Nombre comercial unificado: "Blanco Negro" (el TPV aún guarda textos con "Blanco y Negro").
+      try {
+        content = JSON.parse(JSON.stringify(content).replace(/blanco\s+y\s+negro/gi, "Blanco Negro"));
+      } catch {}
       const canonicalId = s.id || `sec-${idx + 1}`;
       return {
         id: canonicalId,
@@ -238,8 +242,8 @@ function mapNeonSections(rows: any[]): WebSectionItem[] {
         imagen: s.imagen || content?.imagenUrl || "",
         orden: typeof s.orden === "number" ? s.orden : idx + 1,
         tipoPlantilla: s.tipo_plantilla || "texto_foto",
-        titulo: s.titulo || "Sección",
-        subtitulo: s.subtitulo || "",
+        titulo: NOMBRE_MARCA(s.titulo || "Sección"),
+        subtitulo: NOMBRE_MARCA(s.subtitulo || ""),
         activo: s.activo !== false,
         contenido: content,
       };
@@ -277,8 +281,9 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
       const neonTherapies = mapNeonTherapies(prodsRes);
 
       const customConfig = { ...defaultWebData.config };
-      let neonFamilias: FamiliaItem[] = defaultFamilias;
-      let neonBienestares: BienestarPropositoItem[] = defaultBienestares;
+      // Sin datos del TPV no se inventan familias ni propósitos de ejemplo.
+      let neonFamilias: FamiliaItem[] = [];
+      let neonBienestares: BienestarPropositoItem[] = [];
       let neonExperiencia: ExperienciaEstrellaData = experienciaSinDatos;
 
       if (cfgRes && cfgRes.length > 0) {
@@ -349,8 +354,8 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
     ...defaultWebData,
     products: [],
     therapies: [],
-    familias: defaultFamilias,
-    bienestares: defaultBienestares,
+    familias: [],
+    bienestares: [],
     experienciaEstrella: experienciaSinDatos,
   };
 }

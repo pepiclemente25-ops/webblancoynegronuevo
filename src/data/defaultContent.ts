@@ -16,10 +16,10 @@ export const defaultWebData: WebData = {
     email: "info@blanconegro.es",
     address: "Rúa Estatuto de Galicia 39, 15930",
     city: "Boiro (A Coruña)",
-    schedule: "Lunes a Viernes: 09:30 - 20:00 | Sábados con cita previa",
-    googleCalendarUrl: "https://calendar.google.com/calendar/u/0/appointments/schedules",
-    googleMapsUrl: "https://maps.google.com/?q=Boiro+A+Coru%C3%B1a",
-    googleReviewsUrl: "https://search.google.com/local/writereview",
+    schedule: "Lunes a Viernes: 10:00 - 13:30 / 17:00 - 20:30",
+    googleCalendarUrl: "",
+    googleMapsUrl: "https://maps.google.com/?q=R%C3%BAa+Estatuto+de+Galicia+39%2C+15930+Boiro%2C+A+Coru%C3%B1a",
+    googleReviewsUrl: "",
   },
   therapies: [
     {
