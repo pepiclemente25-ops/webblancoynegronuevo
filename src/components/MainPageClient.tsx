@@ -461,6 +461,14 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
   const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
 
+  // Google Maps con la dirección de Ajustes del TPV (los enlaces guardados en secciones eran genéricos).
+  const mapaUrl = useMemo(() => {
+    const dir = [config.address, config.city].filter(Boolean).join(", ");
+    return dir
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}`
+      : config.googleMapsUrl;
+  }, [config.address, config.city, config.googleMapsUrl]);
+
   // Foto de la sección "El espacio": la de Pepi, salvo que en el TPV se haya subido una foto propia
   // (las fotos de ejemplo de Unsplash no cuentan).
   const fotoSobreMi = useMemo(() => {
@@ -1327,7 +1335,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       <span>{aboutSection?.contenido?.botonCitaTexto || `Pedir cita con ${aboutSection?.contenido?.nombreTerapeuta || "Pepi"}`}</span>
                     </button>
                     <a
-                      href={aboutSection?.contenido?.botonUbicacionLink || config.googleMapsUrl || "#contacto"}
+                      href={mapaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-6 py-3 rounded-full border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition"
@@ -1373,9 +1381,9 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               />
             </div>
             <div className="pt-6 flex flex-wrap gap-4">
-              {config.googleMapsUrl && (
+              {mapaUrl && (
                 <a
-                  href={config.googleMapsUrl}
+                  href={mapaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"
