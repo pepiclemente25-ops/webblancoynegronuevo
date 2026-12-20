@@ -85,7 +85,7 @@ export default async function TerapiaPage({ params }: Props) {
             <p className="text-sm font-semibold uppercase tracking-wide text-[#2f9a3b]">{t.categoryLabel}</p>
             <h1 className="mt-1 font-serif text-3xl font-bold text-[#212924] sm:text-4xl">{t.title}</h1>
             <p className="mt-2 text-[#2f9a3b]">{t.subtitle}</p>
-            <p className="mt-4 text-sm text-gray-700">Duración: {t.duration}{t.priceNote ? ` · ${t.priceNote}` : ""}</p>
+            <p className="mt-4 text-sm text-gray-700">{[t.duration ? `Duración: ${t.duration}` : "", t.priceNote].filter(Boolean).join(" · ")}</p>
             <p className="mt-5 whitespace-pre-line text-[#3b4740]">{t.fullDescription || t.shortDescription}</p>
             {t.benefits.length > 0 ? (
               <ul className="mt-5 list-disc space-y-1 pl-5 text-[#3b4740]">

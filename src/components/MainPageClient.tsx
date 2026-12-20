@@ -116,7 +116,9 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
   const activeExperienciaEstrella = useMemo(() => {
     const base = data.experienciaEstrella || defaultExperienciaEstrella;
     const tCont = terapiasSection?.contenido;
-    if (tCont?.estrellaTitulo || tCont?.estrellaDescripcion) {
+    // Lo que se edita en el TPV (Terapias & Cuidados > Experiencia Estrella) manda.
+    // Los textos de la sección de Diseño Web solo se usan si el TPV aún no la ha guardado.
+    if (!base.desdeTpv && (tCont?.estrellaTitulo || tCont?.estrellaDescripcion)) {
       let parsedPrice = base.precio;
       if (tCont.estrellaPrecio) {
         const num = parseFloat(String(tCont.estrellaPrecio).replace("€", "").replace(",", ".").trim());
@@ -438,91 +440,26 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "terapia" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "reiki-usui",
-        name: "Reiki Usui Tradicional",
-        duration: "60 min",
-        shortDescription:
-          "Imposición de manos para desatar nudos emocionales, disolver el estrés y alinear los 7 chakras.",
-        price: 45,
-        imageUrl:
-          "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80",
-        badge: "Esencial Holístico",
-        esServicio: true,
-      },
-      {
-        id: "reiki-cuantico",
-        name: "Reiki Cuántico & Emocional",
-        duration: "75 min",
-        shortDescription:
-          "Trabajo en planos sutiles para patrones de apego, duelos o agotamiento crónico persistente.",
-        price: 55,
-        imageUrl:
-          "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80",
-        badge: "Transformador",
-        esServicio: true,
-      },
-      {
-        id: "cuencos-tibetanos",
-        name: "Cuencos Tibetanos & Sonido",
-        duration: "50 min",
-        shortDescription:
-          "Masaje sonoro con cuencos de 7 metales apoyados sobre el cuerpo para afinar cada célula.",
-        price: 42,
-        imageUrl:
-          "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",
-        badge: "Vibracional",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
 
   const cuidadosManuales = useMemo(() => {
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "cuidado" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "quiromasaje-terapeutico",
-        name: "Quiromasaje Terapéutico",
-        duration: "50 min",
-        shortDescription:
-          "Alivio inmediato de contracturas en espalda, trapecios y cuello con bálsamos naturales de árnica.",
-        price: 40,
-        imageUrl:
-          "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
-        badge: "Más Demandado",
-        esServicio: true,
-      },
-      {
-        id: "masaje-ayurvedico",
-        name: "Masaje Ayurvédico Abhyanga",
-        duration: "60 min",
-        shortDescription:
-          "Pases envolventes con aceite tibio de sésamo y esencias botánicas. Drenaje profundo y relajación.",
-        price: 48,
-        imageUrl:
-          "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=600&q=80",
-        badge: "Revitalizante",
-        esServicio: true,
-      },
-      {
-        id: "fangoterapia-marina",
-        name: "Fangoterapia Marina",
-        duration: "45 min",
-        shortDescription:
-          "Envoltura desintoxicante de arcillas marinas tibias con toallas calientes. Remineraliza tejidos.",
-        price: 38,
-        imageUrl:
-          "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
-        badge: "Desintoxicante",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
+
+  // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
+  const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
+
+  // Foto de la sección "El espacio": la de Pepi, salvo que en el TPV se haya subido una foto propia
+  // (las fotos de ejemplo de Unsplash no cuentan).
+  const fotoSobreMi = useMemo(() => {
+    const propia = [aboutSection?.imagen, aboutSection?.contenido?.imagenUrl, aboutSection?.contenido?.therapistImg]
+      .find((u) => typeof u === "string" && u.trim() !== "" && !u.includes("images.unsplash.com"));
+    return propia || "/sobre-mi/josefa-clemente-pepi.jpg";
+  }, [aboutSection]);
 
   // Secciones extra personalizadas creadas por el usuario
   const extraSections = useMemo(() => {
@@ -1134,7 +1071,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
         )}
 
         {/* ================= SECCIÓN 5: CARTA OFICIAL DE TERAPIAS & CUIDADOS (2 COLUMNAS) ================= */}
-        {terapiasSection?.activo !== false && (
+        {terapiasSection?.activo !== false && (hayServiciosWeb || activeExperienciaEstrella.activo !== false) && (
           <section
             id="carta-terapias"
             className="py-16 md:py-20 bg-white border-b border-[#d3ebcf] mb-16"
@@ -1153,8 +1090,10 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               </div>
 
               {/* Desglose temático en 2 Columnas con Fotografías */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+              {hayServiciosWeb && (
+              <div className={`grid grid-cols-1 ${terapiasHolisticas.length > 0 && cuidadosManuales.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"} gap-8 mb-10`}>
                 {/* Columna 1: Sanación Energética & Reiki (Terapias) */}
+                {terapiasHolisticas.length > 0 && (
                 <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1219,8 +1158,10 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </div>
                 </div>
               </div>
+                )}
 
               {/* Columna 2: Terapias Manuales & Cuidados (Cuidados) */}
+              {cuidadosManuales.length > 0 && (
               <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1285,9 +1226,12 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   </div>
                 </div>
               </div>
+              )}
             </div>
+              )}
 
             {/* ================= SECCIÓN 6: EXPERIENCIA ESTRELLA BANNER ================= */}
+            {activeExperienciaEstrella.activo !== false && (
             <div className="rounded-3xl bg-[#16402f] text-white shadow-xl overflow-hidden relative border border-[#2f9a3b]">
               <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <Image
@@ -1325,6 +1269,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
         )}
@@ -1336,12 +1281,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
                   <Image
-                    src={
-                      aboutSection?.imagen ||
-                      aboutSection?.contenido?.imagenUrl ||
-                      aboutSection?.contenido?.therapistImg ||
-                      "https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80"
-                    }
+                    src={fotoSobreMi}
                     alt={aboutSection?.titulo || `Espacio Blanco Negro en Boiro`}
                     fill
                     className="object-cover"
@@ -1351,21 +1291,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b] bg-[#e3f5e0] px-3 py-1 rounded-full">
                     {aboutSection?.contenido?.badge || "El Espacio Blanco Negro"}
                   </span>
+                  {/* Título, texto (Biografía) y frase se editan en el TPV: Diseño Web > "6. Sobre Pepi". */}
                   <h2 className="font-serif text-3xl font-bold text-[#1b261f]">
-                    {aboutSection?.titulo || "Un rincón de paz creado para reconectar contigo"}
+                    {aboutSection?.titulo || "Sobre mí"}
                   </h2>
                   <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                    {aboutSection?.contenido?.descripcion ||
-                      aboutSection?.contenido?.bio ||
-                      aboutSection?.contenido?.filosofia ||
-                      aboutSection?.subtitulo ||
-                      "Situado en Boiro (A Coruña), Blanco Negro nació como un templo de escucha, sanación y armonía. Aquí unimos las terapias energéticas y manuales con una selección honesta de cuarzos auténticos, velas naturales e inciensos consagrados."}
+                    {aboutSection?.contenido?.bio ||
+                      aboutSection?.contenido?.descripcion ||
+                      "¡Hola! Soy Josefa Clemente (Pepi). Como quiromasajista titulada por la Escuela Europea Parasanitaria (ESPS) y Maestra de Reiki formada por la Federación Española de Reiki, acompaño a las personas a encontrar momentos de calma y bienestar en su día a día."}
                   </p>
-                  {aboutSection?.contenido?.titulacion && (
-                    <p className="text-xs font-semibold text-[#5e7065]">
-                      {aboutSection.contenido.titulacion}
-                    </p>
-                  )}
                   {(aboutSection?.contenido?.fraseLema || aboutSection?.contenido?.lema) && (
                     <p className="text-xs italic text-[#2f9a3b] font-serif border-l-2 border-[#2f9a3b] pl-3 py-1">
                       &ldquo;{aboutSection.contenido.fraseLema || aboutSection.contenido.lema}&rdquo;
@@ -1387,12 +1321,64 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                     >
                       {aboutSection?.contenido?.botonUbicacionTexto || `Ver ubicación en ${aboutSection?.contenido?.localizacion || "Boiro"}`}
                     </a>
+                    <Link
+                      href="/sobre-mi"
+                      className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
+                    >
+                      Conoce a {aboutSection?.contenido?.nombreTerapeuta || "Pepi"}
+                    </Link>
                   </div>
                 </div>
               </div>
             </div>
           </section>
         )}
+
+        {/* ================= SECCIÓN 7B: DÓNDE ENCONTRARME (DATOS Y FACHADA) ================= */}
+        <section id="la-tienda" className="py-16 border-b border-[#d3ebcf]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-serif text-3xl font-bold text-[#1b261f]">Dónde encontrarme</h2>
+            <ul className="mt-4 space-y-1.5 text-sm sm:text-base text-gray-700">
+              {config.address && (
+                <li><strong>Dirección:</strong> {[config.address, config.city].filter(Boolean).join(", ")}</li>
+              )}
+              {config.schedule && <li><strong>Horario:</strong> {config.schedule}</li>}
+              {config.phone && (
+                <li><strong>Teléfono:</strong> <a href={`tel:${config.phone.replace(/\s+/g, "")}`} className="hover:underline">{config.phoneDisplay || config.phone}</a></li>
+              )}
+              {config.email && (
+                <li><strong>Email:</strong> <a href={`mailto:${config.email}`} className="hover:underline">{config.email}</a></li>
+              )}
+            </ul>
+            <div className="mt-6 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
+              <Image
+                src="/sobre-mi/fachada-blanco-y-negro.jpg"
+                alt={`Fachada de la tienda ${config.name} en ${config.city || "Boiro"}`}
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-cover"
+              />
+            </div>
+            <div className="pt-6 flex flex-wrap gap-4">
+              {config.googleMapsUrl && (
+                <a
+                  href={config.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"
+                >
+                  Cómo llegar
+                </a>
+              )}
+              <Link
+                href="/sobre-mi"
+                className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
+              >
+                Sobre mí
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* ================= SECCIÓN 8: FAQ Y MÉTODOS DE PAGO ================= */}
         {faqSection?.activo !== false && (

@@ -21,7 +21,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   preselectedService,
 }) => {
   const [service, setService] = useState<string>(
-    preselectedService || (therapies[0] ? therapies[0].title : "Quiromasaje & Masaje Terapéutico")
+    preselectedService || (therapies[0] ? therapies[0].title : "Consulta general")
   );
   const [preferredSlot, setPreferredSlot] = useState<string>("Tardes (16:00 - 20:00)");
   const [clientName, setClientName] = useState<string>("");
@@ -110,14 +110,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               >
                 {therapies.map((t) => (
                   <option key={t.id} value={t.title}>
-                    {t.title} ({t.duration})
+                    {t.duration ? `${t.title} (${t.duration})` : t.title}
                   </option>
                 ))}
-                <option value="Consulta y Valoración Holística">
-                  Consulta de Valoración Previa (30 min)
-                </option>
-                <option value="Sesión Combinada Quiromasaje + Reiki">
-                  Sesión Combinada: Quiromasaje + Reiki (75 min)
+                <option value="Consulta general">
+                  Otra consulta
                 </option>
               </select>
             </div>

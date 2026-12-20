@@ -34,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({ config, sections, onOpenBooking 
     { name: "Bienestar", href: "/#bienestar" },
     { name: "Terapias", href: "/#carta-terapias" },
     { name: "El espacio", href: "/#sobre-mi" },
+    { name: "Sobre mí", href: "/sobre-mi" },
   ];
 
   const resolveHref = (href: string) => {

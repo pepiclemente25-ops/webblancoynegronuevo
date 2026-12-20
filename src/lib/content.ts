@@ -67,6 +67,9 @@ export const defaultExperienciaEstrella: ExperienciaEstrellaData = {
   activo: true,
 };
 
+/** Si no hay datos del TPV, la Experiencia Estrella de ejemplo no se enseña. */
+const experienciaSinDatos: ExperienciaEstrellaData = { ...defaultExperienciaEstrella, activo: false };
+
 /**
  * Convierte filas de la tabla "productos" de Neon a ShopProduct[]
  */
@@ -168,8 +171,8 @@ function mapNeonProducts(rows: any[]): ShopProduct[] {
  * Convierte filas de servicios/terapias de Neon a Therapy[]
  */
 function mapNeonTherapies(rows: any[]): Therapy[] {
-  const serviceRows = rows.filter((p) => p.publicado_web !== false && (p.es_servicio || p.categoria === "terapias"));
-  if (serviceRows.length === 0) return defaultWebData.therapies;
+  // Solo los servicios reales del TPV (los mismos que la Carta de Terapias & Cuidados). Sin ejemplos inventados.
+  const serviceRows = rows.filter((p) => p.publicado_web !== false && p.es_servicio === true);
 
   return serviceRows.map((p, idx) => {
     const rawImg = p.imagen_url || p.imagenUrl || p.foto || "";
@@ -204,11 +207,11 @@ function mapNeonTherapies(rows: any[]): Therapy[] {
       title: p.nombre || "Sesión Terapéutica",
       subtitle: p.descripcion_corta || "Cuidado integral y equilibrio consciente",
       category: cat,
-      categoryLabel: p.categoria_label || "Terapias & Masajes",
+      categoryLabel: p.tipo_servicio === "cuidado" ? "Cuidados" : "Terapias",
       shortDescription: p.descripcion_corta || "Tratamiento personalizado para devolver la calma y bienestar a tu cuerpo y alma.",
       fullDescription: p.descripcion_completa || p.descripcion_corta || "Sesión individual realizada con técnicas tradicionales en nuestro espacio en Boiro.",
       benefits,
-      duration: p.duracion_minutos ? `${p.duracion_minutos} minutos` : "60 minutos",
+      duration: p.duracion_minutos ? `${p.duracion_minutos} min` : "",
       priceNote: price > 0 ? `${price.toFixed(2)} € por sesión` : "Consultar sesión",
       imageUrl: formatImageUrl(rawImg, "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80"),
       badge: p.destacado || (p.es_servicio ? "Sesión Presencial" : undefined),
@@ -245,95 +248,6 @@ function mapNeonSections(rows: any[]): WebSectionItem[] {
 }
 
 /**
- * Convierte un payload JSON recibido desde el TPV o Vercel Blob en una estructura WebData completa.
- */
-function buildWebDataFromPayload(payload: any): WebData {
-  const rawProds = payload.productos || payload.products || [];
-  const parsedProducts: ShopProduct[] = rawProds.map((p: any, idx: number) => {
-    const rawImg = p.imagenUrl || p.imageUrl || p.imagen || p.foto || "";
-    const priceNum = typeof p.precioVenta === "number"
-      ? p.precioVenta
-      : (parseFloat(String(p.precioVenta || p.precio || "0").replace(",", ".")) || 0);
-    const origPriceNum = p.precioAnterior || p.originalPrice ? parseFloat(String(p.precioAnterior || p.originalPrice).replace(",", ".")) : undefined;
-    const stockNum = typeof p.stockActual === "number"
-      ? p.stockActual
-      : (parseInt(String(p.stockActual || p.stock || "0"), 10) || 0);
-    const accion = (p.accionAgotado || p.agotado || "mostrar_agotado") as ShopProduct["accionAgotado"];
-    const isPublicado = p.publicadoWeb !== false && String(p.publicadoWeb).toLowerCase() !== "false";
-    const inStock = stockNum > 0;
-
-    return {
-      id: p.id || p._id || p.ref || `prod-${idx + 1}`,
-      name: p.nombre || p.name || p.titulo || "Artículo Holístico",
-      category: p.categoria || p.category || "aromaterapia",
-      categoryLabel: p.categoriaLabel || p.categoryLabel || "Holístico",
-      shortDescription: p.descripcionCorta || p.shortDescription || "",
-      fullDescription: p.descripcionCompleta || p.fullDescription || p.descripcion || "",
-      price: priceNum,
-      originalPrice: origPriceNum,
-      badge: p.destacado || p.badge || undefined,
-      benefits: Array.isArray(p.beneficios || p.benefits)
-        ? (p.beneficios || p.benefits)
-        : (p.beneficios || "").split(";").map((b: string) => b.trim()).filter(Boolean),
-      imageUrl: formatImageUrl(rawImg, "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80"),
-      inStock,
-      stockActual: stockNum,
-      accionAgotado: accion,
-      publicadoWeb: isPublicado,
-      esServicio: Boolean(p.es_servicio || p.esServicio),
-      duracionMinutos: p.duracion_minutos || p.duracionMinutos || undefined,
-      familiaId: p.familiaId || p.familia_id || undefined,
-      familiaNombre: p.familiaNombre || p.familia_nombre || undefined,
-      bienestarId: p.bienestarId || p.bienestar_id || undefined,
-      bienestarIds: Array.isArray(p.bienestarIds || p.bienestar_ids) ? (p.bienestarIds || p.bienestar_ids) : (p.bienestarId || p.bienestar_id ? [p.bienestarId || p.bienestar_id] : []),
-      tipoServicio: p.tipoServicio || p.tipo_servicio || (p.categoria === "terapias" ? "terapia" : undefined),
-      esExperienciaEstrella: Boolean(p.esExperienciaEstrella || p.es_experiencia_estrella),
-      experienciaEstrellaTitulo: p.experienciaEstrellaTitulo || p.experiencia_estrella_titulo || undefined,
-      presentacionTexto: p.presentacionTexto || p.presentacion_texto ? String(p.presentacionTexto || p.presentacion_texto).trim() : undefined,
-      entregaUbicacionTexto: p.entregaUbicacionTexto || p.entrega_ubicacion_texto ? String(p.entregaUbicacionTexto || p.entrega_ubicacion_texto).trim() : undefined,
-      compromisoTexto: p.compromisoTexto || p.compromiso_texto ? String(p.compromisoTexto || p.compromiso_texto).trim() : undefined,
-      compromisoActivo: p.compromisoActivo !== undefined ? Boolean(p.compromisoActivo) : (p.compromiso_activo !== undefined ? Boolean(p.compromiso_activo) : true),
-      compromisoEtiqueta: p.compromisoEtiqueta || p.compromiso_etiqueta || 'Compromiso Blanco Negro',
-      camposFichaWeb: Array.isArray(p.camposFichaWeb)
-        ? p.camposFichaWeb
-        : (Array.isArray(p.campos_ficha_web)
-            ? p.campos_ficha_web
-            : (typeof p.campos_ficha_web === 'string'
-                ? (() => { try { const parsed = JSON.parse(p.campos_ficha_web); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
-                : [])),
-      orden: typeof p.orden === "number" ? p.orden : (typeof p.orden_web === "number" ? p.orden_web : undefined),
-    };
-  }).filter((p: any) => p.publicadoWeb && !(p.accionAgotado === "ocultar" && !p.inStock));
-
-  const rawSections = payload.secciones || payload.sections || defaultWebData.sections || [];
-  const sections = Array.isArray(rawSections)
-    ? rawSections.map((s: any, idx: number) => ({
-        ...s,
-        id: s.id || s.idSeccion || `sec-${idx + 1}`,
-        idSeccion: s.idSeccion || s.id || `sec-${idx + 1}`,
-        activo: s.activo !== false,
-      })).sort((a: any, b: any) => (a.orden || 0) - (b.orden || 0))
-    : [];
-
-  return {
-    ...defaultWebData,
-    config: {
-      ...defaultWebData.config,
-      ...(payload.config || {}),
-    },
-    products: parsedProducts,
-    sections: sections.length > 0 ? sections : defaultWebData.sections,
-    therapies: payload.terapias || payload.therapies || defaultWebData.therapies,
-    workshops: payload.talleres || payload.workshops || defaultWebData.workshops,
-    harmonization: payload.armonizacion || payload.harmonization || defaultWebData.harmonization,
-    reviews: payload.resenas || payload.reviews || defaultWebData.reviews,
-    familias: (payload.familias || payload.familiasConfig || defaultFamilias).sort((a: any, b: any) => (a.orden || 0) - (b.orden || 0)),
-    bienestares: (payload.bienestares || payload.bienestaresConfig || defaultBienestares).sort((a: any, b: any) => (a.orden || 0) - (b.orden || 0)),
-    experienciaEstrella: payload.experienciaEstrella || payload.experienciaEstrellaConfig || defaultExperienciaEstrella,
-  };
-}
-
-/**
  * Carga los datos de la web directamente desde Neon Serverless Postgres.
  * Respaldo automático mediante Vercel Blob y datos por defecto.
  */
@@ -365,7 +279,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
       const customConfig = { ...defaultWebData.config };
       let neonFamilias: FamiliaItem[] = defaultFamilias;
       let neonBienestares: BienestarPropositoItem[] = defaultBienestares;
-      let neonExperiencia: ExperienciaEstrellaData = defaultExperienciaEstrella;
+      let neonExperiencia: ExperienciaEstrellaData = experienciaSinDatos;
 
       if (cfgRes && cfgRes.length > 0) {
         cfgRes.forEach((row: any) => {
@@ -405,7 +319,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
           if (k === "experiencia_estrella_config" || k === "experienciaestrellaconfig" || k === "experiencia_estrella") {
             try {
               const parsed = JSON.parse(v);
-              if (parsed && typeof parsed === "object") neonExperiencia = { ...defaultExperienciaEstrella, ...parsed };
+              if (parsed && typeof parsed === "object") neonExperiencia = { ...defaultExperienciaEstrella, ...parsed, desdeTpv: true };
             } catch {}
           }
         });
@@ -417,7 +331,7 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
         config: customConfig,
         products: neonProducts,
         sections: neonSections.length > 0 ? neonSections : defaultWebData.sections,
-        therapies: neonTherapies.length > 0 ? neonTherapies : defaultWebData.therapies,
+        therapies: neonTherapies,
         familias: neonFamilias,
         bienestares: neonBienestares,
         experienciaEstrella: neonExperiencia,
@@ -427,44 +341,16 @@ async function getWebDataSinNormalizar(): Promise<WebData> {
     }
   }
 
-  // 2. RESPALDO SECUNDARIO: Vercel Blob (CDN instantáneo)
-  try {
-    const directRes = await fetch("https://8jpivd50e95ayxtx.public.blob.vercel-storage.com/data/catalog.json", {
-      next: { revalidate: 30, tags: ["web-catalog-data"] },
-    });
-    if (directRes.ok) {
-      const directJson = await directRes.json();
-      if (directJson && (Array.isArray(directJson.productos) || Array.isArray(directJson.products))) {
-        return buildWebDataFromPayload(directJson);
-      }
-    }
-  } catch {}
-
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    try {
-      const { list } = await import("@vercel/blob");
-      const result = await list({ prefix: "data/catalog.json", limit: 1 });
-      if (result.blobs && result.blobs.length > 0) {
-        const catalogBlob = result.blobs[0];
-        const res = await fetch(catalogBlob.url, {
-          next: { revalidate: 30, tags: ["web-catalog-data"] },
-        });
-        if (res.ok) {
-          const blobJson = await res.json();
-          if (blobJson && (Array.isArray(blobJson.productos) || Array.isArray(blobJson.products))) {
-            return buildWebDataFromPayload(blobJson);
-          }
-        }
-      }
-    } catch {}
-  }
+  // Antes había aquí un respaldo en Vercel Blob (data/catalog.json), pero tenía un catálogo antiguo
+  // de ejemplo. Si Neon falla, mejor no enseñar nada que enseñar datos que no son del TPV.
 
   // 3. RESPALDO FINAL: Datos locales por defecto (con catálogo vacío si no hay sincronización)
   return {
     ...defaultWebData,
     products: [],
+    therapies: [],
     familias: defaultFamilias,
     bienestares: defaultBienestares,
-    experienciaEstrella: defaultExperienciaEstrella,
+    experienciaEstrella: experienciaSinDatos,
   };
 }

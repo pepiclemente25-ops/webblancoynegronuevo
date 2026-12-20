@@ -409,91 +409,18 @@ export const ShopClient: React.FC<ShopClientProps> = ({
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "terapia" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "reiki-usui",
-        name: "Reiki Usui Tradicional",
-        duration: "60 min",
-        shortDescription:
-          "Imposición de manos para desatar nudos emocionales, disolver el estrés y alinear los 7 chakras.",
-        price: 45,
-        imageUrl:
-          "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80",
-        badge: "Esencial Holístico",
-        esServicio: true,
-      },
-      {
-        id: "reiki-cuantico",
-        name: "Reiki Cuántico & Emocional",
-        duration: "75 min",
-        shortDescription:
-          "Trabajo en planos sutiles para patrones de apego, duelos o agotamiento crónico persistente.",
-        price: 55,
-        imageUrl:
-          "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80",
-        badge: "Transformador",
-        esServicio: true,
-      },
-      {
-        id: "cuencos-tibetanos",
-        name: "Cuencos Tibetanos & Sonido",
-        duration: "50 min",
-        shortDescription:
-          "Masaje sonoro con cuencos de 7 metales apoyados sobre el cuerpo para afinar cada célula.",
-        price: 42,
-        imageUrl:
-          "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",
-        badge: "Vibracional",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
 
   const cuidadosManuales = useMemo(() => {
     const dbItems = products
       .filter((p) => p.esServicio && p.tipoServicio === "cuidado" && p.publicadoWeb !== false)
       .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
-    if (dbItems.length > 0) return dbItems;
-    return [
-      {
-        id: "quiromasaje-terapeutico",
-        name: "Quiromasaje Terapéutico",
-        duration: "50 min",
-        shortDescription:
-          "Alivio inmediato de contracturas en espalda, trapecios y cuello con bálsamos naturales de árnica.",
-        price: 40,
-        imageUrl:
-          "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
-        badge: "Más Demandado",
-        esServicio: true,
-      },
-      {
-        id: "masaje-ayurvedico",
-        name: "Masaje Ayurvédico Abhyanga",
-        duration: "60 min",
-        shortDescription:
-          "Pases envolventes con aceite tibio de sésamo y esencias botánicas. Drenaje profundo y relajación.",
-        price: 48,
-        imageUrl:
-          "https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?auto=format&fit=crop&w=600&q=80",
-        badge: "Revitalizante",
-        esServicio: true,
-      },
-      {
-        id: "fangoterapia-marina",
-        name: "Fangoterapia Marina",
-        duration: "45 min",
-        shortDescription:
-          "Envoltura desintoxicante de arcillas marinas tibias con toallas calientes. Remineraliza tejidos.",
-        price: 38,
-        imageUrl:
-          "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
-        badge: "Desintoxicante",
-        esServicio: true,
-      },
-    ];
+    return dbItems;
   }, [products]);
+
+  // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
+  const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
 
   const tiendaSection = sections?.find((s) => s.tipoPlantilla === "tienda" || s.idSeccion === "sec-tienda");
 
@@ -1203,6 +1130,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
         </section>
 
         {/* ================= SECCIÓN 3: CARTA OFICIAL DE TERAPIAS & CUIDADOS (2 COLUMNAS) ================= */}
+        {(hayServiciosWeb || activeExperienciaEstrella.activo !== false) && (
         <section
           id="carta-terapias"
           className="py-16 md:py-20 bg-white border-b border-[#d3ebcf] mb-16"
@@ -1221,8 +1149,10 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             </div>
 
             {/* Desglose temático en 2 Columnas con Fotografías */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            {hayServiciosWeb && (
+            <div className={`grid grid-cols-1 ${terapiasHolisticas.length > 0 && cuidadosManuales.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"} gap-8 mb-10`}>
               {/* Columna 1: Sanación Energética & Reiki (Terapias) */}
+              {terapiasHolisticas.length > 0 && (
               <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1286,8 +1216,10 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Columna 2: Terapias Manuales & Cuidados (Cuidados) */}
+              {cuidadosManuales.length > 0 && (
               <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1351,9 +1283,12 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
                 </div>
               </div>
+              )}
             </div>
+            )}
 
             {/* ================= EXPERIENCIA ESTRELLA BANNER ================= */}
+            {activeExperienciaEstrella.activo !== false && (
             <div className="rounded-3xl bg-[#16402f] text-white shadow-xl overflow-hidden relative border border-[#2f9a3b]">
               <div className="absolute inset-0 opacity-20 pointer-events-none">
                 <Image
@@ -1390,8 +1325,10 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                 </div>
               </div>
             </div>
+            )}
           </div>
         </section>
+        )}
 
         {/* Sección Discreta: ¿Cómo comprar y métodos de pago? (Bizum, Tienda y Envío) */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
