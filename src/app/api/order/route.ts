@@ -28,8 +28,9 @@ async function asegurarTabla(sql: Sql) {
       updated_at timestamptz DEFAULT NOW()
     )
   `);
-  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT NOW()`);
-  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT NOW()`);
+  // Si la tabla ya existía sin fechas, se añaden sin inventar fecha a los pedidos antiguos (quedan vacías)
+  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS created_at timestamptz`);
+  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS updated_at timestamptz`);
   tablaLista = true;
 }
 
