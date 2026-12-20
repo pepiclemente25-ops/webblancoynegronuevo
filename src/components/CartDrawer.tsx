@@ -56,6 +56,8 @@ export const CartDrawer: React.FC = () => {
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  // Teléfono desde el que el cliente hará el Bizum (para que la tienda lo localice). Vacío = el mismo de contacto.
+  const [bizumFromPhone, setBizumFromPhone] = useState("");
   const [deliveryType, setDeliveryType] = useState<"tienda" | "envio">("tienda");
   const [clientAddress, setClientAddress] = useState("");
   const [clientCity, setClientCity] = useState("");
@@ -124,6 +126,7 @@ export const CartDrawer: React.FC = () => {
           clientName: clientName.trim(),
           clientEmail: clientEmail.trim(),
           clientPhone: clientPhone.trim(),
+          bizumPhoneFrom: paymentMethod === "bizum" ? (bizumFromPhone.trim() || clientPhone.trim()) : "",
           clientAddress: clientAddress.trim(),
           clientCity: clientCity.trim(),
           clientPostalCode: clientPostalCode.trim(),
@@ -141,7 +144,7 @@ export const CartDrawer: React.FC = () => {
       setOrderResult({
         orderId: data.orderId,
         orderDate: data.orderDate,
-        finalTotal: totalPrice,
+        finalTotal: typeof data.total === "number" ? data.total : totalPrice,
         clientName: clientName.trim(),
         bizumPhone: typeof data.bizumPhone === "string" ? data.bizumPhone : "",
       });
@@ -165,6 +168,7 @@ export const CartDrawer: React.FC = () => {
       setClientName("");
       setClientEmail("");
       setClientPhone("");
+      setBizumFromPhone("");
       setClientAddress("");
       setClientCity("");
       setClientPostalCode("");
@@ -206,7 +210,7 @@ export const CartDrawer: React.FC = () => {
                 <h3 className="font-serif text-base font-semibold leading-tight">
                   {step === "cart" && "Tu Cesta Holística"}
                   {step === "checkout" && "Finalizar Pedido"}
-                  {step === "success" && "¡Pedido Confirmado!"}
+                  {step === "success" && "¡Pedido Recibido!"}
                 </h3>
                 <p className="text-xs text-white/80">
                   {step === "cart" && `${totalItems} ${totalItems === 1 ? "producto" : "productos"}`}
@@ -529,6 +533,22 @@ export const CartDrawer: React.FC = () => {
                     </label>
                     )}
 
+                    {BIZUM_ENABLED && paymentMethod === "bizum" && (
+                      <div className="pl-1">
+                        <label className="block text-[11px] font-medium text-[#4a584f] mb-1">
+                          Teléfono desde el que harás el Bizum (si es otro)
+                        </label>
+                        <input
+                          type="tel"
+                          placeholder={clientPhone.trim() || "El mismo que el de contacto"}
+                          value={bizumFromPhone}
+                          onChange={(e) => setBizumFromPhone(e.target.value)}
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#cdeccb] text-[#212924] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2f9a3b]"
+                        />
+                        <span className="text-[10px] text-[#6e7d73]">Así la tienda reconoce tu pago más rápido.</span>
+                      </div>
+                    )}
+
                     {deliveryType === "tienda" && (
                       <label
                         className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
@@ -622,10 +642,13 @@ export const CartDrawer: React.FC = () => {
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h4 className="font-serif text-xl font-bold text-[#212924]">
-                    ¡Pedido Registrado con Éxito!
+                    ¡Pedido Recibido!
                   </h4>
                   <p className="text-xs text-[#55645a]">
-                    Gracias, <strong>{orderResult.clientName}</strong>. Hemos generado tu comanda correctamente.
+                    Gracias, <strong>{orderResult.clientName}</strong>. Hemos recibido tu pedido.
+                  </p>
+                  <p className="text-xs text-[#55645a] leading-relaxed px-2">
+                    La tienda lo revisará y te enviará un <strong>email de confirmación</strong> cuando esté listo. Si hubiera cualquier problema, te contactaremos.
                   </p>
                 </div>
 
