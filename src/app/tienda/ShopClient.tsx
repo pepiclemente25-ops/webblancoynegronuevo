@@ -10,7 +10,7 @@ import {
   BienestarPropositoItem,
   ExperienciaEstrellaData,
 } from "@/types/content";
-import { defaultFamilias, defaultBienestares, defaultExperienciaEstrella } from "@/lib/content";
+import { defaultExperienciaEstrella } from "@/lib/content";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BookingModal } from "@/components/BookingModal";
@@ -71,7 +71,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
 
   // Familias y Bienestares configurados
   const activeFamilias = useMemo(() => {
-    const list = familias && familias.length > 0 ? familias : defaultFamilias;
+    const list = familias || [];
     return list.filter((f) => {
       // 1. Si es 'Sin asignación' o está explícitamente desactivada
       if (f.id === 'sin-asignacion' || f.id === 'sin_asignacion' || (f.nombre && f.nombre.toLowerCase().includes('sin asignaci'))) return false;
@@ -92,7 +92,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
   const activeBienestares = useMemo(() => {
     return bienestares && bienestares.length > 0
       ? bienestares.filter((b) => b.activo !== false).sort((a, b) => (a.orden || 0) - (b.orden || 0))
-      : defaultBienestares;
+      : [];
   }, [bienestares]);
 
   const activeExperienciaEstrella = useMemo(() => {
@@ -169,6 +169,12 @@ export const ShopClient: React.FC<ShopClientProps> = ({
     });
     return counts;
   }, [products]);
+
+  // Guía de Bienestar: solo los propósitos que tengan algún artículo visible en la web.
+  const guiaBienestares = useMemo(
+    () => activeBienestares.filter((b) => (bienestarCounts[b.id] || 0) > 0),
+    [activeBienestares, bienestarCounts]
+  );
 
   // Número total de filtros activos para badges
   const totalActiveFilters = useMemo(() => {
@@ -1059,8 +1065,15 @@ export const ShopClient: React.FC<ShopClientProps> = ({
               </p>
             </div>
 
+            {guiaBienestares.length === 0 && (
+              <div className="max-w-2xl mx-auto p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] text-center">
+                <p className="font-serif text-xl font-semibold text-[#1b261f]">Próximamente</p>
+                <p className="mt-2 text-sm text-gray-600">Estamos preparando la selección de artículos para cada propósito.</p>
+              </div>
+            )}
+            {guiaBienestares.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {activeBienestares.map((bienestar) => (
+              {guiaBienestares.map((bienestar) => (
                 <div
                   key={bienestar.id}
                   className="bg-white rounded-3xl border border-[#d3ebcf] shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group"
@@ -1126,6 +1139,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                 </div>
               ))}
             </div>
+            )}
           </div>
         </section>
 

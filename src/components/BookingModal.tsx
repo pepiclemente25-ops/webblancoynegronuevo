@@ -182,7 +182,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span>Confirmar Reserva Rápida por WhatsApp</span>
               </button>
 
-              {/* Botón de Google Calendar */}
+              {/* Botón de Google Calendar (solo si hay un calendario real configurado) */}
+              {config.googleCalendarUrl && (
               <div className="text-center">
                 <a
                   href={config.googleCalendarUrl}
@@ -194,6 +195,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   <span>Ver calendario de citas online (Google Calendar)</span>
                 </a>
               </div>
+              )}
             </div>
 
           </form>
