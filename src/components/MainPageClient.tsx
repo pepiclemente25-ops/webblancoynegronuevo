@@ -111,15 +111,8 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
     return baseList;
   }, [data.bienestares, bienestarSection]);
 
-  // Guía de Bienestar: solo los propósitos que tengan algún artículo visible en la web.
-  const guiaBienestares = useMemo(() => {
-    const conArticulos = new Set<string>();
-    (data.products || []).forEach((p) => {
-      if (p.bienestarId) conArticulos.add(p.bienestarId);
-      (p.bienestarIds || []).forEach((b) => b && conArticulos.add(b));
-    });
-    return activeBienestares.filter((b) => conArticulos.has(b.id));
-  }, [activeBienestares, data.products]);
+  // Guía de Bienestar: los propósitos marcados como visibles en el TPV (aunque aún no tengan artículos).
+  const guiaBienestares = activeBienestares;
 
   const activeExperienciaEstrella = useMemo(() => {
     const base = data.experienciaEstrella || defaultExperienciaEstrella;
