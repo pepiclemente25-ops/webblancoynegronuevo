@@ -32,6 +32,8 @@ async function asegurarTabla(sql: Sql) {
   // Si la tabla ya existía sin fechas, se añaden sin inventar fecha a los pedidos antiguos (quedan vacías)
   await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS created_at timestamptz`);
   await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS updated_at timestamptz`);
+  // Teléfono desde el que el cliente hace el Bizum (lo ve y lo puede corregir la dueña en P.WEB)
+  await sql.query(`ALTER TABLE pedidos_web ADD COLUMN IF NOT EXISTS bizum_telefono text`);
   tablaLista = true;
 }
 
@@ -65,6 +67,7 @@ export async function POST(request: Request) {
       clientPostalCode,
       paymentMethod,
       notes,
+      bizumPhoneFrom,
     } = body;
 
     // Validación básica
@@ -121,8 +124,8 @@ export async function POST(request: Request) {
         `INSERT INTO pedidos_web (
           id, numero_pedido, cliente_nombre, cliente_email, cliente_telefono,
           entrega_tipo, direccion, ciudad, codigo_postal, metodo_pago,
-          total, items, estado, notas, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW(), NOW())`,
+          total, items, estado, notas, bizum_telefono, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW(), NOW())`,
         [
           `ped-${Date.now()}-${randomSuffix}`,
           orderId,
@@ -138,6 +141,7 @@ export async function POST(request: Request) {
           JSON.stringify(items),
           "pendiente",
           recortar(notes, 2000),
+          paymentMethod === "bizum" ? recortar(bizumPhoneFrom || clientPhone, 50) : "",
         ]
       );
     } catch (dbErr) {

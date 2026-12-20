@@ -56,6 +56,8 @@ export const CartDrawer: React.FC = () => {
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  // Teléfono desde el que el cliente hará el Bizum (para que la tienda lo localice). Vacío = el mismo de contacto.
+  const [bizumFromPhone, setBizumFromPhone] = useState("");
   const [deliveryType, setDeliveryType] = useState<"tienda" | "envio">("tienda");
   const [clientAddress, setClientAddress] = useState("");
   const [clientCity, setClientCity] = useState("");
@@ -124,6 +126,7 @@ export const CartDrawer: React.FC = () => {
           clientName: clientName.trim(),
           clientEmail: clientEmail.trim(),
           clientPhone: clientPhone.trim(),
+          bizumPhoneFrom: paymentMethod === "bizum" ? (bizumFromPhone.trim() || clientPhone.trim()) : "",
           clientAddress: clientAddress.trim(),
           clientCity: clientCity.trim(),
           clientPostalCode: clientPostalCode.trim(),
@@ -165,6 +168,7 @@ export const CartDrawer: React.FC = () => {
       setClientName("");
       setClientEmail("");
       setClientPhone("");
+      setBizumFromPhone("");
       setClientAddress("");
       setClientCity("");
       setClientPostalCode("");
@@ -527,6 +531,22 @@ export const CartDrawer: React.FC = () => {
                         </span>
                       </div>
                     </label>
+                    )}
+
+                    {BIZUM_ENABLED && paymentMethod === "bizum" && (
+                      <div className="pl-1">
+                        <label className="block text-[11px] font-medium text-[#4a584f] mb-1">
+                          Teléfono desde el que harás el Bizum (si es otro)
+                        </label>
+                        <input
+                          type="tel"
+                          placeholder={clientPhone.trim() || "El mismo que el de contacto"}
+                          value={bizumFromPhone}
+                          onChange={(e) => setBizumFromPhone(e.target.value)}
+                          className="w-full px-3 py-2 text-xs rounded-xl border border-[#cdeccb] text-[#212924] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#2f9a3b]"
+                        />
+                        <span className="text-[10px] text-[#6e7d73]">Así la tienda reconoce tu pago más rápido.</span>
+                      </div>
                     )}
 
                     {deliveryType === "tienda" && (
