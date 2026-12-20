@@ -144,7 +144,7 @@ export const CartDrawer: React.FC = () => {
       setOrderResult({
         orderId: data.orderId,
         orderDate: data.orderDate,
-        finalTotal: totalPrice,
+        finalTotal: typeof data.total === "number" ? data.total : totalPrice,
         clientName: clientName.trim(),
         bizumPhone: typeof data.bizumPhone === "string" ? data.bizumPhone : "",
       });
@@ -210,7 +210,7 @@ export const CartDrawer: React.FC = () => {
                 <h3 className="font-serif text-base font-semibold leading-tight">
                   {step === "cart" && "Tu Cesta Holística"}
                   {step === "checkout" && "Finalizar Pedido"}
-                  {step === "success" && "¡Pedido Confirmado!"}
+                  {step === "success" && "¡Pedido Recibido!"}
                 </h3>
                 <p className="text-xs text-white/80">
                   {step === "cart" && `${totalItems} ${totalItems === 1 ? "producto" : "productos"}`}
@@ -642,10 +642,13 @@ export const CartDrawer: React.FC = () => {
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
                   <h4 className="font-serif text-xl font-bold text-[#212924]">
-                    ¡Pedido Registrado con Éxito!
+                    ¡Pedido Recibido!
                   </h4>
                   <p className="text-xs text-[#55645a]">
-                    Gracias, <strong>{orderResult.clientName}</strong>. Hemos generado tu comanda correctamente.
+                    Gracias, <strong>{orderResult.clientName}</strong>. Hemos recibido tu pedido.
+                  </p>
+                  <p className="text-xs text-[#55645a] leading-relaxed px-2">
+                    La tienda lo revisará y te enviará un <strong>email de confirmación</strong> cuando esté listo. Si hubiera cualquier problema, te contactaremos.
                   </p>
                 </div>
 
