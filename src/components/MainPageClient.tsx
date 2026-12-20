@@ -1291,21 +1291,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b] bg-[#e3f5e0] px-3 py-1 rounded-full">
                     {aboutSection?.contenido?.badge || "El Espacio Blanco Negro"}
                   </span>
+                  {/* Título, texto (Biografía) y frase se editan en el TPV: Diseño Web > "6. Sobre Pepi". */}
                   <h2 className="font-serif text-3xl font-bold text-[#1b261f]">
-                    {aboutSection?.titulo || "Un rincón de paz creado para reconectar contigo"}
+                    {aboutSection?.titulo || "Sobre mí"}
                   </h2>
                   <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                    {aboutSection?.contenido?.descripcion ||
-                      aboutSection?.contenido?.bio ||
-                      aboutSection?.contenido?.filosofia ||
-                      aboutSection?.subtitulo ||
-                      "Situado en Boiro (A Coruña), Blanco Negro nació como un templo de escucha, sanación y armonía. Aquí unimos las terapias energéticas y manuales con una selección honesta de cuarzos auténticos, velas naturales e inciensos consagrados."}
+                    {aboutSection?.contenido?.bio ||
+                      aboutSection?.contenido?.descripcion ||
+                      "¡Hola! Soy Josefa Clemente (Pepi). Como quiromasajista titulada por la Escuela Europea Parasanitaria (ESPS) y Maestra de Reiki formada por la Federación Española de Reiki, acompaño a las personas a encontrar momentos de calma y bienestar en su día a día."}
                   </p>
-                  {aboutSection?.contenido?.titulacion && (
-                    <p className="text-xs font-semibold text-[#5e7065]">
-                      {aboutSection.contenido.titulacion}
-                    </p>
-                  )}
                   {(aboutSection?.contenido?.fraseLema || aboutSection?.contenido?.lema) && (
                     <p className="text-xs italic text-[#2f9a3b] font-serif border-l-2 border-[#2f9a3b] pl-3 py-1">
                       &ldquo;{aboutSection.contenido.fraseLema || aboutSection.contenido.lema}&rdquo;
@@ -1340,54 +1334,48 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
           </section>
         )}
 
-        {/* ================= SECCIÓN 7B: LA TIENDA (FACHADA Y DIRECCIÓN) ================= */}
+        {/* ================= SECCIÓN 7B: DÓNDE ENCONTRARME (DATOS Y FACHADA) ================= */}
         <section id="la-tienda" className="py-16 border-b border-[#d3ebcf]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-5 space-y-3 order-2 lg:order-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#2f9a3b] bg-[#e3f5e0] px-3 py-1 rounded-full">
-                  Ven a vernos
-                </span>
-                <h2 className="font-serif text-3xl font-bold text-[#1b261f]">Dónde encontrarnos</h2>
-                <ul className="space-y-1.5 text-sm text-gray-700">
-                  {config.address && (
-                    <li><strong>Dirección:</strong> {[config.address, config.city].filter(Boolean).join(", ")}</li>
-                  )}
-                  {config.schedule && <li><strong>Horario:</strong> {config.schedule}</li>}
-                  {config.phone && (
-                    <li><strong>Teléfono:</strong> <a href={`tel:${config.phone.replace(/\s+/g, "")}`} className="hover:underline">{config.phoneDisplay || config.phone}</a></li>
-                  )}
-                  {config.email && (
-                    <li><strong>Email:</strong> <a href={`mailto:${config.email}`} className="hover:underline">{config.email}</a></li>
-                  )}
-                </ul>
-                <div className="pt-3 flex flex-wrap gap-4">
-                  {config.googleMapsUrl && (
-                    <a
-                      href={config.googleMapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"
-                    >
-                      Cómo llegar
-                    </a>
-                  )}
-                  <Link
-                    href="/sobre-mi"
-                    className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
-                  >
-                    Sobre mí
-                  </Link>
-                </div>
-              </div>
-              <div className="lg:col-span-7 order-1 lg:order-2 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
-                <Image
-                  src="/sobre-mi/fachada-blanco-y-negro.jpg"
-                  alt={`Fachada de la tienda ${config.name} en ${config.city || "Boiro"}`}
-                  fill
-                  className="object-cover"
-                />
-              </div>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="font-serif text-3xl font-bold text-[#1b261f]">Dónde encontrarme</h2>
+            <ul className="mt-4 space-y-1.5 text-sm sm:text-base text-gray-700">
+              {config.address && (
+                <li><strong>Dirección:</strong> {[config.address, config.city].filter(Boolean).join(", ")}</li>
+              )}
+              {config.schedule && <li><strong>Horario:</strong> {config.schedule}</li>}
+              {config.phone && (
+                <li><strong>Teléfono:</strong> <a href={`tel:${config.phone.replace(/\s+/g, "")}`} className="hover:underline">{config.phoneDisplay || config.phone}</a></li>
+              )}
+              {config.email && (
+                <li><strong>Email:</strong> <a href={`mailto:${config.email}`} className="hover:underline">{config.email}</a></li>
+              )}
+            </ul>
+            <div className="mt-6 aspect-4/3 rounded-3xl overflow-hidden shadow-lg border-2 border-[#d3ebcf] relative bg-gray-100">
+              <Image
+                src="/sobre-mi/fachada-blanco-y-negro.jpg"
+                alt={`Fachada de la tienda ${config.name} en ${config.city || "Boiro"}`}
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-cover"
+              />
+            </div>
+            <div className="pt-6 flex flex-wrap gap-4">
+              {config.googleMapsUrl && (
+                <a
+                  href={config.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 rounded-full bg-[#2f9a3b] text-white text-xs font-bold hover:bg-[#2c4036] shadow transition"
+                >
+                  Cómo llegar
+                </a>
+              )}
+              <Link
+                href="/sobre-mi"
+                className="px-6 py-3 rounded-full border border-[#2f9a3b] text-[#2f9a3b] text-xs font-bold hover:bg-[#e3f5e0] transition"
+              >
+                Sobre mí
+              </Link>
             </div>
           </div>
         </section>
