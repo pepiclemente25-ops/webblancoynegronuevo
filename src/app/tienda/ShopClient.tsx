@@ -419,6 +419,9 @@ export const ShopClient: React.FC<ShopClientProps> = ({
     return dbItems;
   }, [products]);
 
+  // Si en el TPV todas las terapias y cuidados están ocultos, la web no enseña la carta.
+  const hayServiciosWeb = terapiasHolisticas.length > 0 || cuidadosManuales.length > 0;
+
   const tiendaSection = sections?.find((s) => s.tipoPlantilla === "tienda" || s.idSeccion === "sec-tienda");
 
   return (
@@ -1127,6 +1130,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
         </section>
 
         {/* ================= SECCIÓN 3: CARTA OFICIAL DE TERAPIAS & CUIDADOS (2 COLUMNAS) ================= */}
+        {(hayServiciosWeb || activeExperienciaEstrella.activo !== false) && (
         <section
           id="carta-terapias"
           className="py-16 md:py-20 bg-white border-b border-[#d3ebcf] mb-16"
@@ -1145,8 +1149,10 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             </div>
 
             {/* Desglose temático en 2 Columnas con Fotografías */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            {hayServiciosWeb && (
+            <div className={`grid grid-cols-1 ${terapiasHolisticas.length > 0 && cuidadosManuales.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"} gap-8 mb-10`}>
               {/* Columna 1: Sanación Energética & Reiki (Terapias) */}
+              {terapiasHolisticas.length > 0 && (
               <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1164,11 +1170,6 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
 
                   <div className="space-y-5">
-                    {terapiasHolisticas.length === 0 && (
-                      <p className="text-sm text-[#5e7065] italic">
-                        Pregúntanos por WhatsApp las sesiones disponibles.
-                      </p>
-                    )}
                     {terapiasHolisticas.map((terapia) => (
                       <div
                         key={terapia.id}
@@ -1215,8 +1216,10 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Columna 2: Terapias Manuales & Cuidados (Cuidados) */}
+              {cuidadosManuales.length > 0 && (
               <div className="p-6 sm:p-8 rounded-3xl bg-[#f1faea] border border-[#d3ebcf] shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#d3ebcf]">
@@ -1234,11 +1237,6 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
 
                   <div className="space-y-5">
-                    {cuidadosManuales.length === 0 && (
-                      <p className="text-sm text-[#5e7065] italic">
-                        Pregúntanos por WhatsApp las sesiones disponibles.
-                      </p>
-                    )}
                     {cuidadosManuales.map((cuidado) => (
                       <div
                         key={cuidado.id}
@@ -1285,7 +1283,9 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </div>
                 </div>
               </div>
+              )}
             </div>
+            )}
 
             {/* ================= EXPERIENCIA ESTRELLA BANNER ================= */}
             {activeExperienciaEstrella.activo !== false && (
@@ -1328,6 +1328,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
             )}
           </div>
         </section>
+        )}
 
         {/* Sección Discreta: ¿Cómo comprar y métodos de pago? (Bizum, Tienda y Envío) */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
