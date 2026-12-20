@@ -44,34 +44,37 @@ export default async function Home() {
       <JsonLd data={negocio} />
       <JsonLd data={sitio} />
       <MainPageClient data={data} />
-      {/* Enlaces rastreables a cada ficha, para que Google y los asistentes de IA las encuentren */}
-      <section aria-label="Catálogo completo" className="bg-[#14392a] px-4 py-10 text-[#cfe9d6] border-t border-[#235a42]">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-6">
-            <Link href="/sobre-mi" className="font-semibold text-[#7fd6c2] hover:underline">Conoce a la terapeuta: Sobre mí</Link>
-          </p>
-          {terapias.length > 0 ? (
-            <>
-              <h2 className="font-serif text-xl font-bold text-white">Nuestras terapias</h2>
-              <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-                {terapias.map(({ slug, item }) => (
-                  <li key={slug}><Link href={`/terapia/${slug}`} className="text-[#a8e6a1] hover:underline">{item.title}</Link></li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          {productos.length > 0 ? (
-            <>
-              <h2 className="mt-8 font-serif text-xl font-bold text-white">Productos de la tienda</h2>
-              <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-                {productos.map(({ slug, item }) => (
-                  <li key={slug}><Link href={`/producto/${slug}`} className="text-[#a8e6a1] hover:underline">{item.name}</Link></li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-        </div>
-      </section>
+      {/* Enlaces rastreables a cada ficha (Google y asistentes de IA). Plegados para que no estorben al cliente. */}
+      <nav aria-label="Índice de la web" className="bg-[#14392a] px-4 pb-8 text-[#9fb5a8] text-xs">
+        <details className="mx-auto max-w-7xl border-t border-[#235a42] pt-4">
+          <summary className="cursor-pointer select-none text-[#9fb5a8] hover:text-white">Índice de la web</summary>
+          <div className="mt-4 space-y-4">
+            <p>
+              <Link href="/sobre-mi" className="hover:text-white hover:underline">Sobre mí</Link>
+            </p>
+            {terapias.length > 0 ? (
+              <div>
+                <h2 className="font-semibold text-[#cfd6d1]">Terapias</h2>
+                <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  {terapias.map(({ slug, item }) => (
+                    <li key={slug}><Link href={`/terapia/${slug}`} className="hover:text-white hover:underline">{item.title}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {productos.length > 0 ? (
+              <div>
+                <h2 className="font-semibold text-[#cfd6d1]">Productos</h2>
+                <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  {productos.map(({ slug, item }) => (
+                    <li key={slug}><Link href={`/producto/${slug}`} className="hover:text-white hover:underline">{item.name}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </details>
+      </nav>
     </>
   );
 }

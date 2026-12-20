@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { euros } from "@/lib/precio";
 import {
   WebData,
   ShopProduct,
@@ -731,7 +732,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {currentPaginatedProducts.map((product) => {
                 const isJustAdded = addedProductId === product.id;
                 const isOutOfStock = !product.inStock && !product.esServicio;
@@ -744,7 +745,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   <article
                     key={product.id}
                     onClick={() => handleOpenProduct(product)}
-                    className="group flex flex-col bg-white rounded-3xl overflow-hidden border border-[#d3ebcf] shadow-2xs hover:shadow-md hover:border-[#cdeccb] transition-all duration-300 cursor-pointer"
+                    className="group flex flex-col bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-[#d3ebcf] shadow-2xs hover:shadow-md hover:border-[#cdeccb] transition-all duration-300 cursor-pointer"
                   >
                     {/* Imagen del producto con badge y overlay de clic */}
                     <div className="relative aspect-4/3 overflow-hidden bg-[#eff9e6]">
@@ -752,7 +753,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                         src={cardImgSrc}
                         alt={product.name}
                         fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        sizes="(max-width: 1024px) 50vw, 25vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                         onError={() => {
                           setFailedImages((prev) => ({ ...prev, [product.id]: true }));
@@ -767,7 +768,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       </div>
 
                       {/* Badges superiores */}
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                      <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex items-center justify-between gap-1 pointer-events-none">
                         {product.badge ? (
                           <span className="px-2.5 py-1 rounded-full bg-[#2f9a3b]/90 backdrop-blur-xs text-[#7fd6c2] text-[10px] font-bold shadow-xs">
                             {product.badge}
@@ -788,27 +789,27 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       </div>
 
                       {/* Familia / Categoría pill */}
-                      <div className="absolute bottom-3 left-3">
-                        <span className="px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-[#212924] text-[10px] font-semibold shadow-2xs">
+                      <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-auto">
+                        <span className="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs text-[#212924] text-[10px] font-semibold shadow-2xs">
                           {(product.familiaNombre && !product.familiaNombre.toLowerCase().includes("sin asignaci")) ? product.familiaNombre : (product.categoryLabel && !product.categoryLabel.toLowerCase().includes("sin asignaci")) ? product.categoryLabel : "Bienestar"}
                         </span>
                       </div>
                     </div>
 
                     {/* Contenido de la tarjeta */}
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
                       <div className="space-y-2">
-                        <h3 className="font-serif text-base font-semibold text-[#212924] group-hover:text-[#2f9a3b] transition-colors line-clamp-2">
+                        <h3 className="font-serif text-sm sm:text-base font-semibold text-[#212924] group-hover:text-[#2f9a3b] transition-colors line-clamp-2">
                           {product.name}
                         </h3>
 
-                        <p className="text-xs text-[#5e7065] line-clamp-2 leading-relaxed">
+                        <p className="hidden sm:block text-xs text-[#5e7065] line-clamp-2 leading-relaxed">
                           {product.shortDescription}
                         </p>
 
                         {/* Beneficios clave */}
                         {product.benefits && product.benefits.length > 0 && (
-                          <div className="pt-2 border-t border-[#eff9e6] space-y-1">
+                          <div className="hidden sm:block pt-2 border-t border-[#eff9e6] space-y-1">
                             {product.benefits.slice(0, 2).map((b, i) => (
                               <div
                                 key={i}
@@ -823,15 +824,15 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                       </div>
 
                       {/* Precio y Botón Añadir / Reservar */}
-                      <div className="pt-3 border-t border-[#d3ebcf] flex items-center justify-between gap-3">
+                      <div className="pt-3 border-t border-[#d3ebcf] flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                         <div>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg sm:text-xl font-serif font-bold text-[#212924]">
-                              {product.price.toFixed(2)}€
+                          <div className="flex flex-wrap items-baseline gap-x-1.5">
+                            <span className="text-base sm:text-xl font-serif font-bold text-[#212924]">
+                              {euros(product.price)}
                             </span>
                             {product.originalPrice && (
                               <span className="text-xs text-gray-400 line-through">
-                                {product.originalPrice.toFixed(2)}€
+                                {euros(product.originalPrice)}
                               </span>
                             )}
                           </div>
@@ -1178,7 +1179,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                           </p>
                           <div className="flex items-center justify-between gap-2 mt-2">
                             <span className="font-serif font-bold text-base text-[#2f9a3b]">
-                              {terapia.price.toFixed(2)} €
+                              {euros(terapia.price)}
                             </span>
                             <button
                               onClick={() => handleWhatsAppBooking(terapia.name)}
@@ -1246,7 +1247,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                           </p>
                           <div className="flex items-center justify-between gap-2 mt-2">
                             <span className="font-serif font-bold text-base text-[#2f9a3b]">
-                              {cuidado.price.toFixed(2)} €
+                              {euros(cuidado.price)}
                             </span>
                             <button
                               onClick={() => handleWhatsAppBooking(cuidado.name)}
@@ -1293,7 +1294,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 <div className="text-center md:text-right shrink-0">
                   <div className="text-[11px] text-gray-300 mb-0.5">Precio de la sesión</div>
                   <span className="font-serif font-bold text-3xl sm:text-4xl text-[#7fd6c2]">
-                    {activeExperienciaEstrella.precio.toFixed(2)} €
+                    {euros(activeExperienciaEstrella.precio)}
                   </span>
                   <button
                     onClick={() => handleWhatsAppBooking(activeExperienciaEstrella.titulo)}
@@ -1772,12 +1773,12 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                 {/* Precio */}
                 <div className="flex items-baseline gap-3">
                   <span className="text-3xl font-serif font-bold text-[#2f9a3b]">
-                    {selectedProduct.price.toFixed(2)}€
+                    {euros(selectedProduct.price)}
                   </span>
                   {selectedProduct.originalPrice &&
                     selectedProduct.originalPrice > selectedProduct.price && (
                       <span className="text-base text-gray-400 line-through">
-                        {selectedProduct.originalPrice.toFixed(2)}€
+                        {euros(selectedProduct.originalPrice)}
                       </span>
                     )}
                   <span className="text-xs text-[#718276]">
@@ -1939,7 +1940,7 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                           <ShoppingBag className="w-4 h-4 text-[#7fd6c2]" />
                           <span>
                             Añadir a la cesta •{" "}
-                            {(selectedProduct.price * modalQuantity).toFixed(2)}€
+                            {euros((selectedProduct.price * modalQuantity))}
                           </span>
                         </>
                       )}

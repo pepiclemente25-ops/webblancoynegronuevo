@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { euros } from "@/lib/precio";
 import { useCart } from "@/context/CartContext";
 import {
   X,
@@ -274,7 +275,7 @@ export const CartDrawer: React.FC = () => {
                             {item.product.name}
                           </h4>
                           <p className="text-xs font-bold text-[#2f9a3b] mt-0.5">
-                            {item.product.price.toFixed(2)}€
+                            {euros(item.product.price)}
                           </p>
 
                           {/* Controles de cantidad */}
@@ -312,7 +313,7 @@ export const CartDrawer: React.FC = () => {
                         {/* Subtotal del item */}
                         <div className="text-right flex-shrink-0">
                           <span className="text-xs font-bold text-[#212924]">
-                            {(item.product.price * item.quantity).toFixed(2)}€
+                            {euros((item.product.price * item.quantity))}
                           </span>
                         </div>
                       </div>
@@ -327,7 +328,7 @@ export const CartDrawer: React.FC = () => {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs text-[#6e7d73]">
                       <span>Subtotal ({totalItems} productos)</span>
-                      <span>{totalPrice.toFixed(2)}€</span>
+                      <span>{euros(totalPrice)}</span>
                     </div>
                     <div className="flex items-center justify-between text-xs text-[#6e7d73]">
                       <span>Entrega</span>
@@ -335,7 +336,7 @@ export const CartDrawer: React.FC = () => {
                     </div>
                     <div className="flex items-center justify-between text-sm font-bold text-[#212924] pt-1.5 border-t border-[#d3ebcf]">
                       <span>Total</span>
-                      <span className="text-base text-[#2f9a3b]">{totalPrice.toFixed(2)}€</span>
+                      <span className="text-base text-[#2f9a3b]">{euros(totalPrice)}</span>
                     </div>
                   </div>
 
@@ -376,7 +377,7 @@ export const CartDrawer: React.FC = () => {
                     Comprando <strong>{totalItems}</strong> {totalItems === 1 ? "artículo" : "artículos"}
                   </span>
                   <span className="font-serif font-bold text-sm text-[#2f9a3b]">
-                    Total: {totalPrice.toFixed(2)}€
+                    Total: {euros(totalPrice)}
                   </span>
                 </div>
 
@@ -617,13 +618,19 @@ export const CartDrawer: React.FC = () => {
                   ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4 text-[#7fd6c2]" />
-                      <span>Confirmar Pedido ({totalPrice.toFixed(2)}€)</span>
+                      <span>Confirmar Pedido ({euros(totalPrice)})</span>
                     </>
                   )}
                 </button>
 
                 <p className="text-[11px] text-center text-[#718276]">
                   Al confirmar, recibirás tu código de pedido oficial y las instrucciones en pantalla.
+                </p>
+                <p className="text-[11px] text-center text-[#718276]">
+                  Al confirmar aceptas las{" "}
+                  <a href="/condiciones" target="_blank" className="underline hover:text-[#2f9a3b]">condiciones de reserva</a>{" "}
+                  y la{" "}
+                  <a href="/privacidad" target="_blank" className="underline hover:text-[#2f9a3b]">política de privacidad</a>.
                 </p>
               </div>
             </form>
@@ -675,7 +682,7 @@ export const CartDrawer: React.FC = () => {
                     </button>
                   </div>
                   <span className="text-[11px] text-[#6e7d73] block">
-                    Fecha: {orderResult.orderDate} · Total: {orderResult.finalTotal.toFixed(2)}€
+                    Fecha: {orderResult.orderDate} · Total: {euros(orderResult.finalTotal)}
                   </span>
                 </div>
 
@@ -741,7 +748,7 @@ export const CartDrawer: React.FC = () => {
                       <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#d3ebcf]">
                         <div>
                           <span className="text-[10px] text-gray-500 block">Importe exacto:</span>
-                          <strong className="text-sm text-[#212924]">{orderResult.finalTotal.toFixed(2)}€</strong>
+                          <strong className="text-sm text-[#212924]">{euros(orderResult.finalTotal)}</strong>
                         </div>
                       </div>
                     </div>

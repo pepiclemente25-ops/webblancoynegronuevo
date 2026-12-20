@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { euros } from "@/lib/precio";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -92,8 +93,8 @@ export default async function ProductoPage({ params }: Props) {
             <p className="text-sm font-semibold uppercase tracking-wide text-[#2f9a3b]">{p.categoryLabel}</p>
             <h1 className="mt-1 font-serif text-3xl font-bold text-[#212924] sm:text-4xl">{p.name}</h1>
             <p className="mt-4 text-2xl font-bold text-[#237a2d]">
-              {p.price.toFixed(2)} €
-              {p.originalPrice ? <span className="ml-3 text-base font-normal text-gray-500 line-through">{p.originalPrice.toFixed(2)} €</span> : null}
+              {euros(p.price)}
+              {p.originalPrice ? <span className="ml-3 text-base font-normal text-gray-500 line-through">{euros(p.originalPrice)}</span> : null}
             </p>
             <p className="mt-1 text-sm text-gray-600">{p.inStock ? "Disponible" : p.accionAgotado === "bajo_encargo" ? "Bajo encargo" : "Agotado"}</p>
             {p.shortDescription ? <p className="mt-5 text-lg text-[#212924]">{p.shortDescription}</p> : null}

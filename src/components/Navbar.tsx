@@ -55,7 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({ config, sections, onOpenBooking 
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-transparent overflow-hidden shadow-md flex items-center justify-center transition-transform group-hover:scale-105 flex-shrink-0">
               <Image
-                src="/brand/logo-tarjeta.png"
+                src="/brand/logo-tarjeta-160.webp"
+                unoptimized
                 alt="Logo Blanco Negro - Yin Yang"
                 width={44}
                 height={44}
