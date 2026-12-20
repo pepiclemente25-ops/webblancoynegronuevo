@@ -1810,14 +1810,18 @@ export const MainPageClient: React.FC<MainPageClientProps> = ({ data }) => {
                   )}
 
                   {selectedProduct.inStock || selectedProduct.esServicio ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      {selectedProduct.esServicio
-                        ? "Citas Disponibles"
-                        : selectedProduct.stockActual
-                        ? `En stock (${selectedProduct.stockActual} disp.)`
-                        : "En stock"}
-                    </span>
+                    // Sin enseñar cuántas quedan: 1 o 2 unidades = "Últimas unidades"; si no, "Disponible".
+                    !selectedProduct.esServicio && Number(selectedProduct.stockActual) > 0 && Number(selectedProduct.stockActual) < 3 ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Últimas unidades
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {selectedProduct.esServicio ? "Citas Disponibles" : "Disponible"}
+                      </span>
+                    )
                   ) : (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
                       Agotado
