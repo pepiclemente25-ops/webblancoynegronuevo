@@ -6,7 +6,7 @@ export const defaultWebData: WebData = {
     name: "Blanco Negro",
     tagline: "Terapias Holísticas y Bienestar",
     description:
-      "Unos santuarios de calma y equilibrio en el que reconectar con tu esencia natural a través del quiromasaje, la energía Reiki, las lecturas de Registros Akáshicos y la respiración consciente.",
+      "Espacio de bienestar en Boiro (A Coruña): quiromasaje, Reiki y una tienda de artículos para tu bienestar.",
     therapistName: "Pepi",
     therapistBio:
       "¡Hola! Soy Josefa Clemente (Pepi). Como quiromasajista titulada por la Escuela Europea Parasanitaria (ESPS) y Maestra de Reiki formada por la Federación Española de Reiki, acompaño a las personas a encontrar momentos de calma y bienestar en su día a día.\n\nMi propósito es brindarte un espacio seguro y tranquilo donde puedas hacer una pausa, soltar las tensiones acumuladas y reconectar contigo. A través del quiromasaje y el Reiki, busco ayudarte a cuidar tanto tu cuerpo como tus emociones, respetando siempre tu propio ritmo.\n\nMe encantará recibirte en un ambiente cercano y de confianza para que disfrutes de algo fundamental para tu salud: tiempo para ti, para respirar y cuidarte.",

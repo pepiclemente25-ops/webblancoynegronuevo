@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { data } = await getCatalogoSeo();
   const descripcion = recortar(
-    `Conoce a ${TERAPEUTA_NOMBRE_COMPLETO}, terapeuta holística en ${data.config.city || "Boiro"}: quiromasaje, Reiki, Registros Akáshicos y respiración consciente en Blanco Negro.`,
+    `Conoce a ${TERAPEUTA_NOMBRE_COMPLETO}, terapeuta holística en ${data.config.city || "Boiro"}: quiromasaje y Reiki en Blanco Negro.`,
     160
   );
   return {
@@ -48,7 +48,7 @@ export default async function SobreMiPage() {
     url,
     worksFor: { "@type": "HealthAndBeautyBusiness", "@id": `${SITE_URL}/#negocio`, name: c.name, url: `${SITE_URL}/` },
     workLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: c.city, addressCountry: "ES" } },
-    knowsAbout: ["Quiromasaje", "Reiki Usui", "Registros Akáshicos", "Respiración consciente", "Terapias holísticas"],
+    knowsAbout: ["Quiromasaje", "Reiki Usui", "Terapias holísticas"],
   };
   const migas = {
     "@context": "https://schema.org",
@@ -105,8 +105,7 @@ export default async function SobreMiPage() {
         <section className="mt-10">
           <h2 className="font-serif text-2xl font-bold text-[#212924]">Qué ofrezco</h2>
           <p className="mt-3 text-[#3b4740]">
-            Trabajo con técnicas de cuidado corporal y de armonización energética: quiromasaje, Reiki Usui, lectura de
-            Registros Akáshicos y respiración consciente. Además, en la tienda encontrarás aromaterapia, minerales,
+            Trabajo con técnicas de cuidado corporal y de armonización energética: quiromasaje y Reiki Usui. Además, en la tienda encontrarás aromaterapia, minerales,
             inciensos y otros artículos para tu bienestar diario.
           </p>
           {terapias.length > 0 ? (

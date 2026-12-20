@@ -1,5 +1,5 @@
 import { getCatalogoSeo, recortar } from "@/lib/seo";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, DESCRIPCION_NEGOCIO } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export async function GET() {
   const lineas: string[] = [
     `# ${c.name}`,
     "",
-    `> ${recortar(c.description || c.tagline, 300)}`,
+    `> ${DESCRIPCION_NEGOCIO}`,
     "",
     "## Contacto",
     `- Dirección: ${[c.address, c.city].filter(Boolean).join(", ")}`,

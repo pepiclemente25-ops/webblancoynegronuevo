@@ -28,7 +28,7 @@ export const Hero: React.FC<HeroProps> = ({ config, section, garantiasSection, o
     contenido.fraseBienvenida ||
     contenido.descripcion ||
     section?.subtitulo ||
-    "Un santuario de calma y equilibrio en el que reconectar con tu esencia natural a través del quiromasaje, la energía Reiki, las lecturas de Registros Akáshicos y la respiración consciente.";
+    "Un espacio de calma en Boiro para cuidarte con quiromasaje y Reiki, y una tienda con artículos para tu bienestar.";
   const boton1Texto = contenido.botonTexto || contenido.boton1Texto || "Explorar Tienda & Herramientas";
   const boton1Link = contenido.boton1Link || "#tienda";
   const boton2Texto =

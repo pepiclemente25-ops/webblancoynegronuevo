@@ -5,6 +5,7 @@ import { SiteConfig, WebSectionItem } from "@/types/content";
 import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { DESCRIPCION_NEGOCIO } from "@/lib/site";
 import { BrushWaves } from "./BrushWaves";
 
 interface FooterProps {
@@ -19,15 +20,16 @@ export const Footer: React.FC<FooterProps> = ({ config, section }) => {
   const marca = (t: string) => (t || "").replace(/blanco\s+y\s+negro/gi, "Blanco Negro");
   const nombre = marca(config.name || fContenido.nombre || "Blanco Negro");
   const tagline = fContenido.tagline || config.tagline || "Terapias Holísticas y Bienestar · Boiro";
-  const descripcion = marca(fContenido.descripcion || config.description) ||
+  const descripcion = marca(fContenido.descripcion) || DESCRIPCION_NEGOCIO ||
     "Espacio dedicado a la reconexión profunda entre cuerpo, mente y alma. Terapias naturales, productos conscientes y bienestar integral.";
   const direccion = config.address || fContenido.direccion || "Rúa Estatuto de Galicia, 39";
   const ciudad = config.city || fContenido.ciudad || "Boiro (A Coruña)";
   const telefono = config.phoneDisplay || config.phone || "643 630 421";
   const email = config.email || "info@blanconegro.es";
   const horario = config.schedule || "";
-  const disclaimerLegal = marca(fContenido.disclaimerLegal || config.disclaimerLegal || "") ||
-    `Las terapias y actividades ofrecidas en ${nombre} (quiromasaje, reiki, registros akáshicos y ejercicios de respiración) son herramientas de bienestar integral, relajación y desarrollo personal. En ningún caso constituyen un acto médico oficial ni pretenden diagnosticar, tratar o sustituir tratamientos médicos, farmacológicos o psicológicos convencionales.`;
+  // Aviso legal fijo (solo servicios que se ofrecen).
+  const disclaimerLegal =
+    `Las terapias y actividades ofrecidas en ${nombre} (quiromasaje y Reiki) son herramientas de bienestar integral, relajación y desarrollo personal. En ningún caso constituyen un acto médico oficial ni pretenden diagnosticar, tratar o sustituir tratamientos médicos, farmacológicos o psicológicos convencionales.`;
 
   return (
     <>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getCatalogoSeo } from "@/lib/seo";
 import { MainPageClient } from "@/components/MainPageClient";
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, DESCRIPCION_NEGOCIO } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -16,7 +16,7 @@ export default async function Home() {
     "@type": "HealthAndBeautyBusiness",
     "@id": `${SITE_URL}/#negocio`,
     name: c.name,
-    description: c.description,
+    description: DESCRIPCION_NEGOCIO,
     url: `${SITE_URL}/`,
     image: `${SITE_URL}/icon.png`,
     ...(c.phone ? { telephone: c.phone } : {}),
