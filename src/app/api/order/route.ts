@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import { comprasWebActivas } from "@/lib/compras";
 
 type Sql = NonNullable<ReturnType<typeof getDb>>;
 
@@ -87,6 +88,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { success: false, message: "Ahora mismo no podemos registrar pedidos. Por favor, llámanos o escríbenos por WhatsApp." },
         { status: 503 }
+      );
+    }
+
+    // Compras cerradas desde el TPV (pestaña P.WEB): no se aceptan pedidos
+    if (!(await comprasWebActivas(sql))) {
+      return NextResponse.json(
+        { success: false, message: "Ahora mismo la compra online está en pausa. Consúltanos en tienda, por teléfono o por WhatsApp." },
+        { status: 403 }
       );
     }
 

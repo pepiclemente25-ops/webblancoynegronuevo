@@ -6,7 +6,7 @@ import { Calendar, Menu, X, Phone, MessageCircle, ShoppingBag } from "lucide-rea
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCart, PURCHASES_ENABLED } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
 
 interface NavbarProps {
   config: SiteConfig;
@@ -18,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ config, sections, onOpenBooking 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const { totalItems, setIsCartOpen } = useCart();
+  const { totalItems, setIsCartOpen, comprasActivas: PURCHASES_ENABLED } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {

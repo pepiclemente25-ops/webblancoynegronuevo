@@ -14,7 +14,7 @@ import { defaultFamilias, defaultBienestares, defaultExperienciaEstrella } from 
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BookingModal } from "@/components/BookingModal";
-import { useCart, PURCHASES_ENABLED } from "@/context/CartContext";
+import { useCart } from "@/context/CartContext";
 import {
   ShoppingBag,
   Sparkles,
@@ -67,7 +67,7 @@ export const ShopClient: React.FC<ShopClientProps> = ({
   bienestares,
   experienciaEstrella,
 }) => {
-  const { addToCart } = useCart();
+  const { addToCart, comprasActivas: PURCHASES_ENABLED } = useCart();
 
   // Familias y Bienestares configurados
   const activeFamilias = useMemo(() => {
@@ -1954,8 +1954,8 @@ export const ShopClient: React.FC<ShopClientProps> = ({
                   </button>
                 ) : !PURCHASES_ENABLED ? (
                   <div className="p-4 rounded-2xl bg-[#f7fbef] border border-[#d3ebcf] text-center space-y-1">
-                    <p className="text-sm font-semibold text-[#212924]">Compra online próximamente</p>
-                    <p className="text-xs text-[#6e7d73]">Estamos terminando de cargar el catálogo. Consúltanos en tienda o por WhatsApp.</p>
+                    <p className="text-sm font-semibold text-[#212924]">Compra online en pausa</p>
+                    <p className="text-xs text-[#6e7d73]">Ahora mismo no se pueden hacer pedidos por la web. Consúltanos en tienda, por teléfono o por WhatsApp.</p>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">

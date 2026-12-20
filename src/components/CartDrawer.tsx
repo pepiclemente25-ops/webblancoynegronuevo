@@ -47,6 +47,7 @@ export const CartDrawer: React.FC = () => {
     clearCart,
     totalPrice,
     totalItems,
+    comprasActivas,
   } = useCart();
 
   const [step, setStep] = useState<DrawerStep>("cart");
@@ -91,7 +92,7 @@ export const CartDrawer: React.FC = () => {
   };
 
   const handleProceedToCheckout = () => {
-    if (items.length === 0) return;
+    if (items.length === 0 || !comprasActivas) return;
     setErrorMessage("");
     setStep("checkout");
   };
@@ -334,9 +335,16 @@ export const CartDrawer: React.FC = () => {
                     </div>
                   </div>
 
+                  {!comprasActivas && (
+                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                      <strong>Compra online en pausa.</strong> Ahora mismo no se pueden hacer pedidos por la web. Consúltanos en tienda, por teléfono o por WhatsApp.
+                    </div>
+                  )}
+
                   <button
                     onClick={handleProceedToCheckout}
-                    className="w-full py-3.5 rounded-2xl bg-[#2f9a3b] hover:bg-[#237a2d] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                    disabled={!comprasActivas}
+                    className="w-full disabled:opacity-50 disabled:cursor-not-allowed py-3.5 rounded-2xl bg-[#2f9a3b] hover:bg-[#237a2d] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                   >
                     <span>Continuar y Tramitar Pedido</span>
                     <ArrowRight className="w-4 h-4 text-[#7fd6c2]" />
